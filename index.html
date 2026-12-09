@@ -138,6 +138,15 @@ button { background: none; border: 0; cursor: pointer; }
 #sheetBody .link { display: block; width: 100%; margin: 10px 0; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(245, 238, 220, 0.25); background: #0a1220; color: #f5eedc; font-family: "TajawalLatin", monospace; font-size: 14px; direction: ltr; text-align: left; }
 #sheetBody .btns { display: flex; gap: 10px; margin-top: 6px; }
 #sheetBody .btns a, #sheetBody .btns button { flex: 1 1 0; text-align: center; text-decoration: none; padding: 12px 8px; border-radius: 12px; border: 1px solid rgba(245, 238, 220, 0.25); background: #13203a; color: #f5eedc; font-weight: 700; font-size: 15px; }
+#sheetBody li { margin-bottom: 6px; }
+#sheetBody .glyph { display: inline-block; width: 26px; height: 26px; vertical-align: -7px; margin: 0 2px; padding: 3px; border-radius: 7px; background: rgba(242, 198, 109, 0.16); color: #f2c66d; }
+#sheetBody .en { display: inline-block; direction: ltr; font-family: "TajawalLatin", sans-serif; font-size: 14px; color: #aab6cc; }
+#sheetBody .fine { margin-top: 10px; font-size: 13.5px; line-height: 1.7; color: #93a1ba; }
+/* Points at the browser's own share button, which sits outside the page. */
+#pointer { position: fixed; z-index: 46; top: 6px; right: 12px; width: 48px; height: 62px; color: #f2c66d; pointer-events: none; animation: nudge 1.1s ease-in-out infinite; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)); }
+#pointer svg { display: block; width: 100%; height: 100%; }
+@keyframes nudge { 0%, 100% { transform: translateY(8px); } 50% { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { #pointer { animation: none; } }
 #sheetClose { display: block; width: 100%; margin-top: 16px; padding: 13px; border-radius: 14px; background: #f2c66d; color: #1b1204; font-weight: 700; font-size: 16px; }
 #fileNote { margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(240,196,107,.45); border-radius: 14px; background: rgba(240,196,107,.08); color: #f0d9a6; font-size: 13.5px; line-height: 1.8; text-align: center; }
 #notes { margin-top: 14px; text-align: center; font-size: 12.5px; line-height: 1.8; font-weight: 400; color: #8d9bb5; }
@@ -251,6 +260,7 @@ button { background: none; border: 0; cursor: pointer; }
 <div id="toast" class="hidden"><span id="toastText"></span></div>
 <div id="big" class="hidden"><div id="bigTitle"></div><div id="bigSub"></div></div>
 
+<div id="pointer" class="hidden" aria-hidden="true"><svg viewBox="0 0 48 62" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 58V8"/><path d="M8 24 24 6l16 18"/></svg></div>
 <div id="sheet" class="hidden"><div id="sheetBox">
   <div id="sheetTitle"></div>
   <div id="sheetBody"></div>
@@ -1584,7 +1594,8 @@ button { background: none; border: 0; cursor: pointer; }
     $('sheetBody').innerHTML = bodyHtml;
     $('sheet').className = '';
   }
-  function closeSheet() { $('sheet').className = 'hidden'; }
+  function closeSheet() { $('sheet').className = 'hidden'; $('pointer').className = 'hidden'; }
+  var SHARE_GLYPH = '<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="زر المشاركة"><path d="M12 15V3.5"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10.5H6.5A1.5 1.5 0 0 0 5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>';
   $('sheetClose').addEventListener('click', closeSheet);
   $('sheet').addEventListener('click', function (e) { if (e.target === this) { closeSheet(); } });
 
@@ -1662,10 +1673,26 @@ button { background: none; border: 0; cursor: pointer; }
       return;
     }
     if (ios) {
-      openSheet('تثبيت كتطبيق',
-        '<ol><li>افتح هذه الصفحة في متصفح <b>سفاري</b>.</li>' +
-        '<li>اضغط زر <b>المشاركة</b> أسفل الشاشة.</li>' +
-        '<li>اختر <b>إضافة إلى الصفحة الرئيسية</b>، ثم <b>إضافة</b>.</li></ol>');
+      // iPhone never lets a page install itself: the person adds it from the browser's own share menu.
+      // Where that menu sits depends on the browser, so the steps name the one in use.
+      var add = '<li>مرّر القائمة للأسفل واختر <b>إضافة إلى الشاشة الرئيسية</b> <span class="en">Add to Home Screen</span>.</li>' +
+                '<li>اضغط <b>إضافة</b> <span class="en">Add</span>، فتظهر الأيقونة بين تطبيقاتك.</li>';
+      var note = '<p class="fine">الآيفون لا يسمح لأي صفحة بالتثبيت بضغطة واحدة، فهذه الخطوات تُنفَّذ مرة واحدة فقط.</p>';
+      if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Snapchat|TikTok/.test(ua)) {
+        openSheet('تثبيت كتطبيق',
+          '<ol><li>هذه الصفحة مفتوحة داخل تطبيق آخر. افتحها أولاً في متصفح <b>سفاري</b> أو <b>كروم</b> من قائمة ⋯.</li>' +
+          '<li>ثم اضغط <b>تثبيت كتطبيق</b> من جديد لتظهر لك الخطوات.</li></ol>');
+      } else if (/CriOS/.test(ua)) {
+        openSheet('تثبيت كتطبيق',
+          '<ol><li>اضغط زر المشاركة ' + SHARE_GLYPH + ' في <b>أعلى الشاشة</b> على طرف شريط العنوان، حيث يشير السهم.</li>' + add + '</ol>' + note);
+        $('pointer').className = '';
+      } else if (/FxiOS|EdgiOS|OPiOS|OPT\//.test(ua)) {
+        openSheet('تثبيت كتطبيق',
+          '<ol><li>افتح <b>قائمة المتصفح</b> (☰ أو ⋯) واختر <b>مشاركة</b> ' + SHARE_GLYPH + ' <span class="en">Share</span>.</li>' + add + '</ol>' + note);
+      } else {
+        openSheet('تثبيت كتطبيق',
+          '<ol><li>اضغط زر المشاركة ' + SHARE_GLYPH + ' في شريط سفاري. إن لم تجده فاضغط <b>⋯</b> ثم <b>مشاركة</b> <span class="en">Share</span>.</li>' + add + '</ol>' + note);
+      }
       return;
     }
     openSheet('تثبيت كتطبيق',
