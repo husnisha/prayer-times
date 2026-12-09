@@ -166,7 +166,7 @@ button { background: none; border: 0; cursor: pointer; }
 
 /* Settings */
 #settings { background: #0a1220; }
-#settings h2, #search h2 { font-family: "KufiAr", "TajawalLatin", "TajawalAr", sans-serif; font-weight: 700; font-size: 30px; padding: calc(env(safe-area-inset-top) + 18px) 18px 12px 18px; }
+#settings h2, #search h2, #qibla h2, #tasbih h2 { font-family: "KufiAr", "TajawalLatin", "TajawalAr", sans-serif; font-weight: 700; font-size: 30px; padding: calc(env(safe-area-inset-top) + 18px) 18px 12px 18px; }
 .srow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 18px; border-top: 1px solid rgba(245, 238, 220, 0.08); }
 .srow .lb { font-size: 16px; font-weight: 400; color: #c3cbdb; flex: 1 1 auto; }
 .srow select { max-width: 58%; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(245, 238, 220, 0.25); background: #13203a; font-weight: 700; font-size: 15px; }
@@ -253,6 +253,69 @@ html[lang="en"] #bigTitle { font-size: 34px; }
 html[lang="en"] #dedication .d1 { font-size: clamp(14px, 4.1vw, 21px); }
 html[lang="en"] #dedication .d2 { font-family: "TajawalLatin", sans-serif; font-size: clamp(11px, 3vw, 15px); }
 html[lang="en"] #dedication .d3 { font-size: clamp(12.5px, 3.5vw, 19px); white-space: normal; }
+
+/* Tool tiles on the main page */
+#tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.tile { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: start; padding: 13px 14px; border-radius: 16px; background: #101c33; border: 1px solid rgba(242, 198, 109, 0.4); }
+.tile svg { grid-row: 1 / 3; width: 44px; height: 44px; }
+.tile .tt { font-family: "KufiAr", "TajawalLatin", "TajawalAr", sans-serif; font-weight: 700; font-size: 19px; line-height: 1.35; color: #f5eedc; align-self: end; }
+.tile .ts { font-size: 12.5px; font-weight: 400; color: #aab6cc; line-height: 1.4; align-self: start; }
+html[lang="en"] .tile .tt { font-family: "TajawalLatin", "TajawalAr", sans-serif; font-size: 16.5px; }
+/* Qibla */
+#qibla, #tasbih { background: #0a1220; background-image: radial-gradient(120% 70% at 50% 0%, #16284c 0%, #0a1220 62%); }
+#qFrom { padding: 0 18px; text-align: center; font-size: 14.5px; color: #aab6cc; line-height: 1.6; }
+#qStage { position: relative; width: min(84vw, 380px); aspect-ratio: 1; margin: 34px auto 0 auto; }
+#qArrow { position: absolute; z-index: 2; top: -26px; left: 50%; width: 34px; height: 26px; margin-left: -17px; color: #f5eedc; transition: color 0.2s; }
+#qDial { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #13233f 0%, #0c1830 70%); box-shadow: 0 0 0 2px rgba(245, 238, 220, 0.16), 0 18px 40px rgba(0, 0, 0, 0.45); will-change: transform; }
+#qDial .qCard { font-family: "KufiAr", "TajawalLatin", sans-serif; font-weight: 700; font-size: 22px; fill: #f5eedc; fill-opacity: 0.85; }
+#qDial .qN { fill: #ff8f70; fill-opacity: 1; }
+#qCenter { position: absolute; top: 50%; left: 50%; width: 46%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+#qDeg { display: block; direction: ltr; font-weight: 300; font-size: clamp(44px, 14vw, 64px); line-height: 1.1; color: #f5eedc; }
+#qDegSub { display: block; margin-top: 2px; font-size: 14px; color: #aab6cc; line-height: 1.5; }
+#qStage.on #qDial { box-shadow: 0 0 0 3px #f2c66d, 0 0 46px rgba(242, 198, 109, 0.55); }
+#qStage.on #qArrow, #qStage.on #qDeg { color: #f2c66d; }
+#qState { margin: 22px 18px 0 18px; min-height: 30px; text-align: center; font-weight: 700; font-size: 18px; line-height: 1.6; color: #f5eedc; }
+#qState.on { color: #f2c66d; }
+#qWeak { margin: 8px 18px 0 18px; text-align: center; font-size: 13.5px; line-height: 1.7; color: #ffc9b8; }
+#qBtns { display: flex; gap: 10px; margin: 16px 18px 0 18px; }
+#qBtns button { flex: 1; padding: 13px 10px; border-radius: 14px; font-weight: 700; font-size: 15px; }
+#qEnable { background: #f2c66d; color: #1b1204; }
+#qLocate { background: rgba(245, 238, 220, 0.1); border: 1px solid rgba(245, 238, 220, 0.3); }
+#qFacts { margin: 18px 18px 0 18px; border-top: 1px solid rgba(245, 238, 220, 0.12); }
+#qFacts div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(245, 238, 220, 0.12); font-size: 15px; }
+#qFacts span { color: #aab6cc; }
+#qFacts b { font-weight: 700; }
+#qHint, #tHint { margin: 14px 18px 0 18px; padding-bottom: calc(env(safe-area-inset-bottom) + 26px); text-align: center; font-size: 13px; line-height: 1.7; color: #8d9bb5; }
+/* Tasbih */
+#tChips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 18px 6px 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#tChips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; padding: 9px 15px; border-radius: 20px; background: rgba(245, 238, 220, 0.08); border: 1px solid rgba(245, 238, 220, 0.2); font-weight: 500; font-size: 14.5px; white-space: nowrap; }
+.chip.on { background: #f2c66d; border-color: #f2c66d; color: #1b1204; font-weight: 700; }
+#tStep { height: 22px; margin-top: 6px; text-align: center; font-size: 13.5px; color: #aab6cc; }
+#tPad { position: relative; width: min(84vw, 380px); aspect-ratio: 1; margin: 8px auto 0 auto; border-radius: 50%; cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; outline: none; background: radial-gradient(circle at 50% 42%, rgba(242, 198, 109, 0.1) 0%, rgba(242, 198, 109, 0) 62%); }
+#tPad:active #tMid { transform: translate(-50%, -50%) scale(0.97); }
+#tRing { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+#tRing .bead { fill: #1a2a48; stroke: rgba(245, 238, 220, 0.3); stroke-width: 1.5; transition: fill 0.15s; }
+#tRing .bead.lit { fill: #f2c66d; stroke: #f8dc9a; }
+#tRing .bead.head { filter: drop-shadow(0 0 6px rgba(242, 198, 109, 0.9)); }
+#tMid { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; transition: transform 0.08s; }
+#tCount { display: block; direction: ltr; font-weight: 300; font-size: clamp(70px, 24vw, 108px); line-height: 1; color: #f5eedc; }
+#tCount.bump { animation: bump 0.16s ease-out; }
+@keyframes bump { 0% { transform: scale(1.09); color: #f2c66d; } 100% { transform: scale(1); } }
+#tOf { display: block; direction: ltr; margin-top: 8px; font-size: 19px; font-weight: 500; color: #aab6cc; }
+#tPad.done #tRing .bead { fill: #f8dc9a; }
+#tPad.done { background: radial-gradient(circle at 50% 42%, rgba(242, 198, 109, 0.3) 0%, rgba(242, 198, 109, 0) 68%); }
+#tText { margin: 14px 18px 0 18px; text-align: center; font-family: "KufiAr", "TajawalAr", sans-serif; font-weight: 700; font-size: clamp(26px, 8vw, 36px); line-height: 1.6; color: #f2c66d; }
+#tText.long { font-size: clamp(18px, 5.2vw, 24px); line-height: 1.8; }
+#tMean { margin: 2px 22px 0 22px; text-align: center; font-size: 14px; line-height: 1.6; color: #c3cbdb; }
+#tBar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 18px 0 18px; }
+#tBar button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 8px 6px; border-radius: 14px; background: rgba(245, 238, 220, 0.08); border: 1px solid rgba(245, 238, 220, 0.18); font-weight: 700; font-size: 13.5px; line-height: 1.3; }
+#tBar button:disabled { opacity: 0.75; }
+#tBar svg { width: 20px; height: 20px; flex: 0 0 auto; }
+#tSound.on { background: rgba(242, 198, 109, 0.2); border-color: #f2c66d; color: #f2c66d; }
+#tReset.arm { background: #b5452c; border-color: #b5452c; color: #fff; }
+#tStats { display: flex; justify-content: space-around; gap: 8px; margin: 16px 18px 0 18px; padding: 12px 0; border-top: 1px solid rgba(245, 238, 220, 0.12); border-bottom: 1px solid rgba(245, 238, 220, 0.12); font-size: 14px; color: #aab6cc; }
+#tStats .num { color: #f5eedc; font-weight: 700; margin-inline-start: 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -285,6 +348,16 @@ html[lang="en"] #dedication .d3 { font-size: clamp(12.5px, 3.5vw, 19px); white-s
   <section id="ground">
     <div id="row"></div>
     <button id="gate" class="hidden" data-t="gate">اضغط هنا لتفعيل صوت الأذان</button>
+    <div id="tiles">
+      <button id="openQibla" class="tile">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="20" stroke="#f2c66d" stroke-width="2"/><path d="M24 7v4M24 37v4M7 24h4M37 24h4" stroke="#f5eedc" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path d="M30.5 17.5 26 26l-8.5 4.5L22 22z" fill="#f2c66d"/><circle cx="24" cy="24" r="1.8" fill="#0a1220"/></svg>
+        <span class="tt" id="toolQiblaT">اتجاه القبلة</span><span class="ts" id="qiblaSub"></span>
+      </button>
+      <button id="openTasbih" class="tile">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="22" r="15" stroke="#f5eedc" stroke-opacity=".35" stroke-width="1.5"/><g fill="#f2c66d"><circle cx="24" cy="7" r="3"/><circle cx="34.6" cy="11.4" r="3"/><circle cx="39" cy="22" r="3"/><circle cx="34.6" cy="32.6" r="3"/><circle cx="13.4" cy="32.6" r="3"/><circle cx="9" cy="22" r="3"/><circle cx="13.4" cy="11.4" r="3"/></g><circle cx="24" cy="37" r="3.6" fill="#f5eedc"/><path d="M24 40.5V46" stroke="#f5eedc" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="tt" id="toolTasbihT">السبحة</span><span class="ts" id="tasbihSub"></span>
+      </button>
+    </div>
     <div id="cards"></div>
     <div id="actions">
       <button id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><line x1="8.3" y1="10.7" x2="15.7" y2="6.3"/><line x1="8.3" y1="13.3" x2="15.7" y2="17.7"/></svg><span data-t="shareBtn">مشاركة التطبيق</span></button>
@@ -312,6 +385,43 @@ html[lang="en"] #dedication .d3 { font-size: clamp(12.5px, 3.5vw, 19px); white-s
   <div id="rows"></div>
   <button id="settingsDone" data-t="done">تم</button>
   <div id="settingsPad"></div>
+</div></div>
+
+<div id="qibla" class="layer hidden"><div class="layer-in">
+  <button class="xbtn" data-h="xbtn" id="qiblaX" aria-label="إغلاق"><svg viewBox="0 0 20 20" stroke="#f5eedc" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg></button>
+  <h2 id="qTitle">اتجاه القبلة</h2>
+  <div id="qFrom"></div>
+  <div id="qStage">
+    <svg id="qArrow" viewBox="0 0 40 30" aria-hidden="true"><path d="M20 28 4 4h32z" fill="currentColor"/></svg>
+    <svg id="qDial" viewBox="0 0 320 320" aria-hidden="true"></svg>
+    <div id="qCenter"><span id="qDeg"></span><span id="qDegSub"></span></div>
+  </div>
+  <div id="qState" aria-live="polite"></div>
+  <div id="qWeak" class="hidden"></div>
+  <div id="qBtns"><button id="qEnable" class="hidden"></button><button id="qLocate" class="hidden"></button></div>
+  <div id="qFacts"></div>
+  <p id="qHint"></p>
+</div></div>
+
+<div id="tasbih" class="layer hidden"><div class="layer-in">
+  <button class="xbtn" data-h="xbtn" id="tasbihX" aria-label="إغلاق"><svg viewBox="0 0 20 20" stroke="#f5eedc" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg></button>
+  <h2 id="tTitle">السبحة</h2>
+  <div id="tChips"></div>
+  <div id="tStep"></div>
+  <div id="tPad" role="button" tabindex="0">
+    <svg id="tRing" viewBox="0 0 320 320" aria-hidden="true"></svg>
+    <div id="tMid"><span id="tCount">0</span><span id="tOf"></span></div>
+  </div>
+  <div id="tText" dir="rtl" lang="ar"></div>
+  <div id="tMean"></div>
+  <div id="tBar">
+    <button id="tUndo"></button>
+    <button id="tTarget"></button>
+    <button id="tSound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg><span id="tSoundT"></span></button>
+    <button id="tReset"></button>
+  </div>
+  <div id="tStats"></div>
+  <p id="tHint"></p>
 </div></div>
 
 <div id="search" class="layer hidden"><div class="layer-in">
@@ -1085,7 +1195,7 @@ html[lang="en"] #dedication .d3 { font-size: clamp(12.5px, 3.5vw, 19px); white-s
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '1.6',
+    lang: lang, t: t, VERSION: '1.7',
     // Switching reloads the page: every part is then drawn in the chosen language.
     set: function (next) {
       try { localStorage.setItem(LANG_KEY, next === 'en' ? 'en' : 'ar'); } catch (e) { return false; }
@@ -2181,9 +2291,1437 @@ html[lang="en"] #dedication .d3 { font-size: clamp(12.5px, 3.5vw, 19px); white-s
     announce: announce, showDua: showDua, closeAdhan: closeAdhan, remind: remind, settings: S, tick: tick,
     adhanSrc: function () { return adhanEl.paused ? '' : String(adhanEl.src).slice(0, 40); },
     phase: function () { return adhanPhase; }, unlocked: function () { return unlocked; },
-    setPlace: setPlace, city: city, methodKey: methodKey
+    setPlace: setPlace, city: city, methodKey: methodKey, toast: toast
   };
 })();
+</script>
+<script>/* Magnetic declination: geomagnetism 0.2.0, Apache-2.0, github.com/naturalatlas/geomagnetism, with the World Magnetic Model 2025 coefficients (NOAA NCEI / BGS). */
+(function (root) {
+var F = {}, C = {};
+F["lib/model.js"] = function (module, exports, require) {
+var GeodeticCoord = require('./coords/geodetic.js');
+var MagneticElements = require('./magnetic_elements.js');
+var MagneticVector = require('./magnetic_vector.js');
+
+module.exports = Model;
+
+function Model(options){
+	this.epoch = options.epoch;
+	this.start_date = new Date(options.start_date);
+	this.end_date = new Date(options.end_date);
+	this.name = options.name || "";
+	this.main_field_coeff_g = options.main_field_coeff_g || [0];
+	this.main_field_coeff_h = options.main_field_coeff_h || [0];
+	this.secular_var_coeff_g = options.secular_var_coeff_g || [0];
+	this.secular_var_coeff_h = options.secular_var_coeff_h || [0];
+	this.n_max = options.n_max || 0;
+	this.n_max_sec_var = options.n_max_sec_var || 0;
+	this.num_terms = this.n_max*(this.n_max+1)/2 + this.n_max;
+}
+
+Model.prototype.getTimedModel = function(date, allowOutOfBoundsModel = false){
+	var year_int = date.getUTCFullYear();
+	var fractional_year = (date.valueOf() - Date.UTC(year_int)) / (1000*3600*24*365);
+	var year = year_int + fractional_year;
+	var dyear = year - this.epoch;
+
+	if(date < this.start_date || date > this.end_date){
+		if(allowOutOfBoundsModel) {
+			console.error("Model is only valid from "+this.start_date.toDateString()+" to "+this.end_date.toDateString());
+		} else {
+			throw new Error("Model is only valid from "+this.start_date.toDateString()+" to "+this.end_date.toDateString());
+		}
+	}
+
+	var model = new Model({
+		epoch: this.epoch,
+		n_max: this.n_max,
+		n_max_sec_var: this.n_max_sec_var,
+		name: this.name,
+		start_date: this.start_date,
+		end_date: this.end_date,
+	});
+	var a = model.n_max_sec_var;
+	var b = a*(a + 1)/2 + a;
+	for(var n = 1; n <= this.n_max; n++){
+		for(var m = 0; m <= n; m++){
+			var i = n * (n + 1)/2 + m;
+			var hnm = this.main_field_coeff_h[i];
+			var gnm = this.main_field_coeff_g[i];
+			var dhnm = this.secular_var_coeff_h[i];
+			var dgnm = this.secular_var_coeff_g[i];
+			if(i <= b){
+				model.main_field_coeff_h[i] = hnm + dyear*dhnm;
+				model.main_field_coeff_g[i] = gnm + dyear*dgnm;
+				model.secular_var_coeff_h[i] = dhnm;
+				model.secular_var_coeff_g[i] = dgnm;
+			} else {
+				model.main_field_coeff_h[i] = hnm;
+				model.main_field_coeff_g[i] = gnm;
+			}
+		}
+	}
+	return model;
+};
+
+Model.prototype.getSummation = function(legendre, sph_variables, coord_spherical){
+	var bx = 0;
+	var by = 0;
+	var bz = 0;
+	var n, m, i, k;
+	var relative_radius_power = sph_variables.relative_radius_power;
+	var cos_mlambda = sph_variables.cos_mlambda;
+	var sin_mlambda = sph_variables.sin_mlambda;
+	var g = this.main_field_coeff_g;
+	var h = this.main_field_coeff_h;
+
+	for(n = 1; n <= this.n_max; n++){
+		for(m = 0; m <= n; m++){
+			i = n*(n+1)/2 + m;
+			bz -= relative_radius_power[n] *
+				(g[i]*cos_mlambda[m] + h[i]*sin_mlambda[m]) *
+				(n+1) * legendre.pcup[i];
+			by += relative_radius_power[n] *
+				(g[i]*sin_mlambda[m] - h[i]*cos_mlambda[m]) *
+				(m) * legendre.pcup[i];
+			bx -= relative_radius_power[n] *
+				(g[i]*cos_mlambda[m] + h[i]*sin_mlambda[m]) *
+				legendre.dpcup[i];
+		}
+	}
+	var cos_phi = Math.cos(Math.PI/180 * coord_spherical.phig);
+	if(Math.abs(cos_phi) > 1e-10){
+		by = by / cos_phi;
+	} else {
+		//special calculation around poles
+		by = 0;
+		var schmidt_quasi_norm1 = 1.0, schmidt_quasi_norm2, schmidt_quasi_norm3;
+		var pcup_s = [1];
+		var sin_phi = Math.sin(Math.PI/180 * coord_spherical.phig);
+
+		for(n = 1; n <= this.n_max; n++){
+			i = n*(n+1)/2 + 1;
+			schmidt_quasi_norm2 = schmidt_quasi_norm1 * (2*n-1) / n;
+			schmidt_quasi_norm3 = schmidt_quasi_norm2 * Math.sqrt(2*n/(n+1));
+			schmidt_quasi_norm1 = schmidt_quasi_norm2;
+			if(n == 1){
+				pcup_s[n] = pcup_s[n-1];
+			} else {
+				k = ((n-1)*(n-1) - 1) / ((2*n-1)*(2*n-3));
+				pcup_s[n] = sin_phi * pcup_s[n-1] - k*pcup_s[n-2];
+			}
+			by += relative_radius_power[n] *
+				(g[i]*sin_mlambda[1] - h[i]*cos_mlambda[1]) *
+				pcup_s[n] * schmidt_quasi_norm3;
+		}
+	}
+	return new MagneticVector({
+		bx: bx, by: by, bz: bz
+	});
+};
+
+Model.prototype.point = function(coords) {
+	// Extract altitude if provided, otherwise default to 0
+	var altitude = (coords.length > 2 && typeof coords[2] === 'number') ? coords[2] : 0;
+
+	var coord_geodetic = new GeodeticCoord({
+		lat: coords[0],
+		lon: coords[1],
+		height_above_ellipsoid: altitude
+	});
+	var coord_spherical = coord_geodetic.toSpherical();
+
+	var legendre = coord_spherical.getLegendreFunction(this.n_max);
+	var harmonic_variables = coord_spherical.getHarmonicVariables(coord_geodetic.ellipsoid, this.n_max);
+
+	var magnetic_vector_sph = this.getSummation(legendre, harmonic_variables, coord_spherical);
+	var magnetic_vector_geo = magnetic_vector_sph.rotate(coord_spherical, coord_geodetic);
+
+	return MagneticElements.fromGeoMagneticVector(magnetic_vector_geo);
+};
+
+};
+F["lib/magnetic_elements.js"] = function (module, exports, require) {
+module.exports = MagneticElements;
+
+function MagneticElements(options){
+	this.x = options.x;
+	this.y = options.y;
+	this.z = options.z;
+	this.h = options.h;
+	this.f = options.f;
+	this.incl = options.incl;
+	this.decl = options.decl;
+	this.gv = options.gv;
+	this.xdot = options.xdot;
+	this.ydot = options.ydot;
+	this.zdot = options.zdot;
+	this.hdot = options.hdot;
+	this.fdot = options.fdot;
+	this.incldot = options.incldot;
+	this.decldot = options.decldot;
+	this.gvdot = options.gvdot;
+}
+
+MagneticElements.prototype.clone = function(){
+	return new MagneticElements(this);
+};
+
+MagneticElements.prototype.scale = function(factor){
+	return new MagneticElements({
+		x : this.x * factor,
+		y : this.y * factor,
+		z : this.z * factor,
+		h : this.h * factor,
+		f : this.f * factor,
+		incl : this.incl * factor,
+		decl : this.decl * factor,
+		gv : this.gv * factor,
+		xdot : this.xdot * factor,
+		ydot : this.ydot * factor,
+		zdot : this.zdot * factor,
+		hdot : this.hdot * factor,
+		fdot : this.fdot * factor,
+		incldot : this.incldot * factor,
+		decldot : this.decldot * factor,
+		gvdot : this.gvdot * factor
+	});
+};
+
+MagneticElements.prototype.subtract = function(subtrahend){
+	return new MagneticElements({
+		x : this.x - subtrahend.x,
+		y : this.y - subtrahend.y,
+		z : this.z - subtrahend.z,
+		h : this.h - subtrahend.h,
+		f : this.f - subtrahend.f,
+		incl : this.incl - subtrahend.incl,
+		decl : this.decl - subtrahend.decl,
+		gv : this.gv - subtrahend.gv,
+		xdot : this.xdot - subtrahend.xdot,
+		ydot : this.ydot - subtrahend.ydot,
+		zdot : this.zdot - subtrahend.zdot,
+		hdot : this.hdot - subtrahend.hdot,
+		fdot : this.fdot - subtrahend.fdot,
+		incldot : this.incldot - subtrahend.incldot,
+		decldot : this.decldot - subtrahend.decldot,
+		gvdot : this.gvdot - subtrahend.gvdot
+	});
+};
+
+MagneticElements.fromGeoMagneticVector = function(magnetic_vector){
+	var bx = magnetic_vector.bx;
+	var by = magnetic_vector.by;
+	var bz = magnetic_vector.bz;
+	var h = Math.sqrt(bx*bx + by*by);
+	return new MagneticElements({
+		x: bx,
+		y: by,
+		z: bz,
+		h: h,
+		f: Math.sqrt(h*h + bz*bz),
+		decl: 180/Math.PI * Math.atan2(by, bx),
+		incl: 180/Math.PI * Math.atan2(bz, h)
+	});
+};
+
+MagneticElements.fromSecularVariationVector = function(magnetic_variation){
+	var bx = magnetic_variation.bx;
+	var by = magnetic_variation.by;
+	var bz = magnetic_variation.bz;
+	return new MagneticElements({
+		xdot: bx,
+		ydot: by,
+		zdot: bz,
+		hdot: (this.x*bx + this.y*by) / this.h,
+		fdot: (this.x*bx + this.y*by + this.z*bz) / this.f,
+		decldot: 180/Math.PI * (this.x*this.ydot - this.y*this.xdot) / (this.h*this.h),
+		incldot: 180/Math.PI * (this.h*this.zdot - this.z*this.hdot) / (this.f*this.f),
+		gvdot: this.decldot
+	});
+};
+};
+F["lib/magnetic_vector.js"] = function (module, exports, require) {
+module.exports = MagneticVector;
+
+function MagneticVector(options){
+	this.bx = options.bx;
+	this.by = options.by;
+	this.bz = options.bz;
+}
+
+MagneticVector.prototype.rotate = function(coord_spherical, coord_geodetic) {
+	var psi = Math.PI/180 * (coord_spherical.phig - coord_geodetic.phi);
+	return new MagneticVector({
+		bz: this.bx*Math.sin(psi) + this.bz*Math.cos(psi),
+		bx: this.bx*Math.cos(psi) - this.bz*Math.sin(psi),
+		by: this.by
+	});
+};
+};
+F["lib/ellipsoid.js"] = function (module, exports, require) {
+module.exports = Ellipsoid;
+
+function Ellipsoid(options) {
+    options = options || {
+        a: 6378.137,
+        b: 6356.7523142,
+        fla: 1 / 298.257223563,
+        re: 6371.2
+    };
+
+    this.a = options.a; // semi-major axis
+    this.b = options.b; // semi-minor axis
+    this.fla = options.fla; // flattening
+    this.re = options.re; // mean radius
+    this.eps = Math.sqrt(1-(this.b*this.b)/(this.a*this.a)); // first eccentricity
+    this.epssq = this.eps*this.eps; // first eccentricity squared
+}
+};
+F["lib/legendre.js"] = function (module, exports, require) {
+module.exports = LegendreFunction;
+
+function LegendreFunction(coord_spherical, n_max){
+	var sin_phi = Math.sin(Math.PI/180 * coord_spherical.phig);
+	var result;
+	if(n_max <= 16 || (1 - Math.abs(sin_phi)) < 1e-10){
+		result = PcupLow(sin_phi, n_max);
+	} else {
+		result = PcupHigh(sin_phi, n_max);
+	}
+	this.pcup = result.pcup;
+	this.dpcup = result.dpcup;
+}
+
+function PcupLow(x, n_max){
+	var k, z, n, m, i, i1, i2, num_terms;
+	var schmidt_quasi_norm = [1.0];
+	var pcup = [1.0];
+	var dpcup = [0.0];
+
+	z = Math.sqrt((1-x)*(1+x));
+	num_terms = (n_max+1) * (n_max+2) / 2;
+
+
+	for(n = 1; n <= n_max; n++) {
+		for(m = 0; m <= n; m++) {
+			i = n*(n+1)/2 + m;
+			if(n == m){
+				i1 = (n-1)*n/2 + m - 1;
+				pcup[i] = z*pcup[i1];
+				dpcup[i] = z*dpcup[i1] + x*pcup[i1];
+			} else if (n == 1 && m == 0) {
+				i1 = (n-1)*n/2 + m;
+				pcup[i] = x*pcup[i1];
+				dpcup[i] = x*dpcup[i1] - z*pcup[i1];
+			} else if (n > 1 && n != m) {
+				i1 = (n-2)*(n-1)/2 + m;
+				i2 = (n-1)*n/2 + m;
+				if(m > n - 2){
+					pcup[i] = x*pcup[i2];
+					dpcup[i] = x*dpcup[i2] - z*pcup[i2];
+				} else {
+					k = ((n-1)*(n-1) - m*m) / ((2*n-1)*(2*n-3));
+					pcup[i] = x*pcup[i2] - k*pcup[i1];
+					dpcup[i] = x*dpcup[i2] - z*pcup[i2] - k*dpcup[i1];
+				}
+			}
+		}
+	}
+	
+	for(n = 1; n <= n_max; n++) {
+		i = n*(n+1)/2;
+		i1 = (n-1)*n/2;
+		schmidt_quasi_norm[i] = schmidt_quasi_norm[i1] * (2*n-1) / n;
+		for(m = 1; m <= n; m++){
+			i = n*(n+1)/2 + m;
+			i1 = n*(n+1)/2 + m - 1;
+			schmidt_quasi_norm[i] = schmidt_quasi_norm[i1] * Math.sqrt(((n - m + 1) * (m == 1 ? 2 : 1)) / (n + m));
+		}	
+	}
+
+	for(n = 1; n <= n_max; n++) {
+		for(m = 0; m <= n; m++) {
+			i = n*(n+1)/2+m;
+			pcup[i] *= schmidt_quasi_norm[i];
+			dpcup[i] *= -schmidt_quasi_norm[i];
+		}
+	}
+
+	return {
+		pcup: pcup,
+		dpcup: dpcup
+	};
+}
+
+function PcupHigh(x, n_max){
+	if(Math.abs(x) == 1.0){
+		throw new Error("Error in PcupHigh: derivative cannot be calculated at poles");
+	}
+
+	var n, m, k;
+	var num_terms = (n_max + 1) * (n_max + 2)/2;
+	var f1 = [];
+	var f2 = [];
+	var pre_sqr = [];
+	var scalef = 1.0e-280;
+
+	for(n = 0; n <= 2*n_max + 1; ++n){
+		pre_sqr[n] = Math.sqrt(n);
+	}
+
+	k = 2;
+	for(n = 0; n <= n_max; n++){
+		k++;
+		f1[k] = (2*n - 1) / n;
+		f2[k] = (n - 1) / n;
+		for(m = 1; m <= n - 2; m++){
+			k++;
+			f1[k] = (2*n - 1) / pre_sqr[n+m] / pre_sqr[n-m];
+			f2[k] = pre_sqr[n-m-1] * pre_sqr[n+m-1] / pre_sqr[n+m] / pre_sqr[n-m];
+		}
+		k += 2;
+	}
+
+	var z = Math.sqrt((1-x)*(1+x));
+	var plm;
+	var pm1 = x;
+	var pm2 = 1;
+	var pcup = [1.0, pm1];
+	var dpcup = [0.0, z];
+	if(n_max == 0){
+		throw new Error("Error in PcupHigh: n_max must be greater than 0");
+	}
+	
+	k = 1;
+	for(n = 2; n <= n_max; n++)
+	{
+		k = k + n;
+		plm = f1[k] * x * pm1 - f2[k] * pm2;
+		pcup[k] = plm;
+		dpcup[k] = n * (pm1 - x * plm) / z;
+		pm2 = pm1;
+		pm1 = plm;
+	}
+
+	var pmm = pre_sqr[2] * scalef;
+	var rescalem = 1/scalef;
+	var kstart = 0;
+
+	for(var m = 1; m <= n_max - 1; ++m){
+		rescalem *= z;
+
+		//calculate pcup(m,m)
+		kstart = kstart + m + 1;
+		pmm = pmm * pre_sqr[2*m+1] / pre_sqr[2*m];
+		pcup[kstart] = pmm * rescalem / pre_sqr[2*m+1];
+		dpcup[kstart] = -( m*x*pcup[kstart] /z );
+		pm2 = pmm / pre_sqr[2*m + 1];
+
+		//calculate pcup(m+1,m)
+		k = kstart + m + 1;
+		pm1 = x * pre_sqr[2*m+1] * pm2;
+		pcup[k] = pm1*rescalem;
+		dpcup[k] = (pm2*rescalem *pre_sqr[2*m+1] - x*(m+1)*pcup[k]) / z;
+
+		//calculate pcup(n,m)
+		for(n = m + 2; n <= n_max; ++n){
+			k = k + n;
+			plm = x*f1[k]*pm1 - f2[k]*pm2;
+			pcup[k] = plm*rescalem;
+			dpcup[k] = (pre_sqr[n+m]*pre_sqr[n-m]*pm1*rescalem - n*x*pcup[k]) / z;
+			pm2 = pm1;
+			pm1 = plm;
+		}
+	}
+
+	//calculate pcup(n_max,n_max)
+	rescalem = rescalem*z;
+	kstart = kstart + m + 1;
+	pmm = pmm / pre_sqr[2*n_max];
+	pcup[kstart] = pmm * rescalem;
+	dpcup[kstart] = -n_max * x * pcup[kstart] / z;
+
+	return {
+		pcup: pcup,
+		dpcup: dpcup
+	};
+}
+
+};
+F["lib/coords/geodetic.js"] = function (module, exports, require) {
+var SphericalCoord = require('./spherical.js');
+var Ellipsoid = require('../ellipsoid.js');
+
+module.exports = GeodeticCoord;
+
+function GeodeticCoord(options){
+	this.options = options;
+	this.lambda = options.lambda || options.lon; // longitude
+	this.phi = options.phi || options.lat; // geodetic latitude
+	this.height_above_ellipsoid = options.height_above_ellipsoid || 0;
+	this.ellipsoid = options.ellipsoid || new Ellipsoid();
+}
+
+GeodeticCoord.prototype.toSpherical = function() {
+	var ellipsoid = this.ellipsoid;
+	var coslat = Math.cos(this.phi*Math.PI/180);
+	var sinlat = Math.sin(this.phi*Math.PI/180);
+	var rc = ellipsoid.a / Math.sqrt(1 - ellipsoid.epssq * sinlat * sinlat);
+	var xp = (rc + this.height_above_ellipsoid) * coslat;
+	var zp = (rc * (1 - ellipsoid.epssq) + this.height_above_ellipsoid) * sinlat;
+	var r = Math.sqrt(xp*xp + zp*zp);
+	return new SphericalCoord({
+		r: r,
+		phig: 180/Math.PI*Math.asin(zp / r),
+		lambda: this.lambda
+	});
+};
+
+GeodeticCoord.prototype.clone = function(){
+	return new GeodeticCoord(this.options);
+};
+};
+F["lib/coords/spherical.js"] = function (module, exports, require) {
+var CartesianCoord = require('./cartesian.js');
+var LegendreFunction = require('../legendre.js');
+
+module.exports = SphericalCoord;
+
+function SphericalCoord(options){
+	this.lambda = options.lambda; // longitude
+	this.phig = options.phig; // geocentric latitude
+	this.r = options.r; // distance from center of ellipsoid
+}
+
+SphericalCoord.prototype.toCartesian = function(){
+	var radphi = this.phig * Math.PI/180;
+	var radlambda = this.lambda * Math.PI/180;
+	return new CartesianCoord({
+		x: this.r * cos(radphi) * cos(radlambda),
+		y: this.r * cos(radphi) * sin(radlambda),
+		z: this.r * sin(radphi)
+	});
+};
+
+SphericalCoord.prototype.toGeodetic = function(ellipsoid){
+	return this.toCartesian().toGeodetic(ellipsoid);
+};
+
+SphericalCoord.prototype.getHarmonicVariables = function(ellipsoid, n_max){
+	var m, n;
+	var cos_lambda = Math.cos(Math.PI/180 * this.lambda);
+	var sin_lambda = Math.sin(Math.PI/180 * this.lambda);
+
+	var cos_mlambda = [1.0, cos_lambda];
+	var sin_mlambda = [0.0, sin_lambda];
+	var relative_radius_power = [
+		(ellipsoid.re/this.r) * (ellipsoid.re/this.r)
+	];
+
+	for(n = 1; n <= n_max; n++){
+		relative_radius_power[n] = relative_radius_power[n-1] * (ellipsoid.re/this.r);
+	}
+	for(m = 2; m <= n_max; m++){
+		cos_mlambda[m] = cos_mlambda[m-1]*cos_lambda - sin_mlambda[m-1]*sin_lambda;
+		sin_mlambda[m] = cos_mlambda[m-1]*sin_lambda + sin_mlambda[m-1]*cos_lambda;
+	}
+
+	return {
+		relative_radius_power: relative_radius_power,
+		cos_mlambda: cos_mlambda,
+		sin_mlambda: sin_mlambda
+	};
+};
+
+SphericalCoord.prototype.getLegendreFunction = function(n_max) {
+	return new LegendreFunction(this, n_max);
+};
+};
+F["lib/coords/cartesian.js"] = function (module, exports, require) {
+var GeodeticCoord = require('./geodetic.js');
+
+module.exports = CartesianCoord;
+
+function CartesianCoord(options){
+	this.x = options.x;
+	this.y = options.y;
+	this.z = options.z; 
+}
+
+CartesianCoord.prototype.toGeodetic = function(ellipsoid){
+	var modified_b = this.z < 0 ? -ellipsoid.b : ellipsoid.b;
+	var x = this.x; 
+	var y = this.y;
+	var z = this.z;
+	var r = Math.sqr(x*x + y*y);
+	var e = (modified_b*z - (ellipsoid.a*ellipsoid.a - modified_b*modified_b)) / (ellipsoid.a*r);
+	var f = (modified_b*z + (ellipsoid.a*ellipsoid.a - modified_b*modified_b)) / (ellipsoid.a*r);
+	var p = (4/3) * (e*f+1);
+	var q = 2 * (e*e + f*f);
+	var d = p*p*p + q*q;
+	var v; 
+	if(d > 0) {
+		v = Math.pow(Math.sqrt(d) - q, 1/3) - Math.pow(Math.sqrt(d) + q, 1/3);		
+	} else {
+		v = 2 * Math.sqrt(-p) * Math.cos(Math.acos(q / (p * Math.sqrt(-p)) ) / 3);
+	}
+	if(v*v < Math.abs(p)) {
+		v = -(v*v*v + 2*q) / 3*p;
+	}
+	var g = (Math.sqrt(e*e + v) + e) / 2;
+	var t = Math.sqrt(g*g + (f - v*g)/(2*g - e)) - g;
+	var rlat = Math.atan( (ellipsoid.a*(1 - t*t)) / (2*modified_b*t) );
+	var zlong = Math.atan2(y, x);
+	if(zlong < 0) zlong += 2*Math.PI;
+	var height_above_ellipsoid = (r - ellipsoid.a*t) * Math.cos(rlat) + (z - modified_b) * Math.sin(rlat);
+	var lambda = zlong * Math.PI/180;
+	if(lambda > 180) lambda -= 360;
+
+	return new GeodeticCoord({
+		lambda: lambda,
+		phi: rlat * Math.PI/180,
+		height_above_ellipsoid: height_above_ellipsoid,
+		ellipsoid: ellipsoid
+	});
+};
+};
+var DATA = {
+  "main_field_coeff_g": [
+    0,
+    -29351.8,
+    -1410.8,
+    -2556.6,
+    2951.1,
+    1649.3,
+    1361,
+    -2404.1,
+    1243.8,
+    453.6,
+    895,
+    799.5,
+    55.7,
+    -281.1,
+    12.1,
+    -233.2,
+    368.9,
+    187.2,
+    -138.7,
+    -142,
+    20.9,
+    64.4,
+    63.8,
+    76.9,
+    -115.7,
+    -40.9,
+    14.9,
+    -60.7,
+    79.5,
+    -77,
+    -8.8,
+    59.3,
+    15.8,
+    2.5,
+    -11.1,
+    14.2,
+    23.2,
+    10.8,
+    -17.5,
+    2,
+    -21.7,
+    16.9,
+    15,
+    -16.8,
+    0.9,
+    4.6,
+    7.8,
+    3,
+    -0.2,
+    -2.5,
+    -13.1,
+    2.4,
+    8.6,
+    -8.7,
+    -12.9,
+    -1.3,
+    -6.4,
+    0.2,
+    2,
+    -1,
+    -0.6,
+    -0.9,
+    1.5,
+    0.9,
+    -2.7,
+    -3.9,
+    2.9,
+    -1.5,
+    -2.5,
+    2.4,
+    -0.6,
+    -0.1,
+    -0.6,
+    -0.1,
+    1.1,
+    -1,
+    -0.2,
+    2.6,
+    -2,
+    -0.2,
+    0.3,
+    1.2,
+    -1.3,
+    0.6,
+    0.6,
+    0.5,
+    -0.1,
+    -0.4,
+    -0.2,
+    -1.3,
+    -0.7
+  ],
+  "main_field_coeff_h": [
+    0,
+    0,
+    4545.4,
+    0,
+    -3133.6,
+    -815.1,
+    0,
+    -56.6,
+    237.5,
+    -549.5,
+    0,
+    278.6,
+    -133.9,
+    212,
+    -375.6,
+    0,
+    45.4,
+    220.2,
+    -122.9,
+    43,
+    106.1,
+    0,
+    -18.4,
+    16.8,
+    48.8,
+    -59.8,
+    10.9,
+    72.7,
+    0,
+    -48.9,
+    -14.4,
+    -1,
+    23.4,
+    -7.4,
+    -25.1,
+    -2.3,
+    0,
+    7.1,
+    -12.6,
+    11.4,
+    -9.7,
+    12.7,
+    0.7,
+    -5.2,
+    3.9,
+    0,
+    -24.8,
+    12.2,
+    8.3,
+    -3.3,
+    -5.2,
+    7.2,
+    -0.6,
+    0.8,
+    10,
+    0,
+    3.3,
+    0,
+    2.4,
+    5.3,
+    -9.1,
+    0.4,
+    -4.2,
+    -3.8,
+    0.9,
+    -9.1,
+    0,
+    0,
+    2.9,
+    -0.6,
+    0.2,
+    0.5,
+    -0.3,
+    -1.2,
+    -1.7,
+    -2.9,
+    -1.8,
+    -2.3,
+    0,
+    -1.3,
+    0.7,
+    1,
+    -1.4,
+    0,
+    0.6,
+    -0.1,
+    0.8,
+    0.1,
+    -1,
+    0.1,
+    0.2
+  ],
+  "secular_var_coeff_g": [
+    0,
+    12,
+    9.7,
+    -11.6,
+    -5.2,
+    -8,
+    -1.3,
+    -4.2,
+    0.4,
+    -15.6,
+    -1.6,
+    -2.4,
+    -6,
+    5.6,
+    -7,
+    0.6,
+    1.4,
+    0,
+    0.6,
+    2.2,
+    0.9,
+    -0.2,
+    -0.4,
+    0.9,
+    1.2,
+    -0.9,
+    0.3,
+    0.9,
+    0,
+    -0.1,
+    -0.1,
+    0.5,
+    -0.1,
+    -0.8,
+    -0.8,
+    0.8,
+    -0.1,
+    0.2,
+    0,
+    0.5,
+    -0.1,
+    0.3,
+    0.2,
+    0,
+    0.2,
+    0,
+    -0.1,
+    0.1,
+    0.3,
+    -0.3,
+    0,
+    0.3,
+    -0.1,
+    0.1,
+    -0.1,
+    0.1,
+    0,
+    0.1,
+    0.1,
+    0,
+    -0.3,
+    0,
+    -0.1,
+    -0.1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -0.1,
+    0,
+    0,
+    -0.1,
+    -0.1,
+    -0.1,
+    -0.1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0.1,
+    0,
+    0,
+    0,
+    -0.1,
+    0,
+    -0.1
+  ],
+  "secular_var_coeff_h": [
+    0,
+    0,
+    -21.5,
+    0,
+    -27.7,
+    -12.1,
+    0,
+    4,
+    -0.3,
+    -4.1,
+    0,
+    -1.1,
+    4.1,
+    1.6,
+    -4.4,
+    0,
+    -0.5,
+    2.2,
+    0.4,
+    1.7,
+    1.9,
+    0,
+    0.3,
+    -1.6,
+    -0.4,
+    0.9,
+    0.7,
+    0.9,
+    0,
+    0.6,
+    0.5,
+    -0.8,
+    0,
+    -1,
+    0.6,
+    -0.2,
+    0,
+    -0.2,
+    0.5,
+    -0.4,
+    0.4,
+    -0.5,
+    -0.6,
+    0.3,
+    0.2,
+    0,
+    -0.3,
+    0.3,
+    -0.3,
+    0.3,
+    0.2,
+    -0.1,
+    -0.2,
+    0.4,
+    0.1,
+    0,
+    0,
+    0,
+    -0.2,
+    0.1,
+    -0.1,
+    0.1,
+    0,
+    -0.1,
+    0.2,
+    0,
+    0,
+    0,
+    0.1,
+    0,
+    0.1,
+    0,
+    0,
+    0.1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -0.1,
+    0.1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -0.1
+  ],
+  "n_max": 12,
+  "n_max_sec_var": 12,
+  "epoch": 2025,
+  "name": "WMM-2025",
+  "start_date": "2024-11-13T03:00:00.000Z",
+  "end_date": "2029-11-13T03:00:00.000Z"
+};
+function norm(p) { var o = [], a = p.split('/'), i; for (i = 0; i < a.length; i++) { if (a[i] === '..') { o.pop(); } else if (a[i] !== '.' && a[i] !== '') { o.push(a[i]); } } return o.join('/'); }
+function req(from) { return function (name) { var id = norm(from.replace(/[^\/]*$/, '') + name); if (C[id]) { return C[id].exports; } var m = C[id] = { exports: {} }; F[id](m, m.exports, req(id)); return m.exports; }; }
+var model = null;
+// Degrees east of true north at a place and date; 0 when the model cannot answer.
+root.Declination = function (lat, lng, date) {
+  try {
+    if (!model) { var M = req('index.js')('./lib/model.js'); model = new M(DATA); }
+    var d = date || new Date(), t;
+    try { t = model.getTimedModel(d, false); } catch (e) { var log = console.error; console.error = function () {}; try { t = model.getTimedModel(d, true); } finally { console.error = log; } }
+    return t.point([lat, lng]).decl;
+  } catch (e2) { return 0; }
+};
+})(window);</script>
+<script>/*
+ * Two tools for the phone page: the Qibla compass and the tasbih counter.
+ * Both live in their own full-screen layers and keep to themselves; the main app only lends them
+ * the selected city, the toast and the language.
+ */
+(function (root) {
+  'use strict';
+
+  var doc = root.document, App = root.__app, I = root.I18N, EN = I.lang === 'en';
+  function $(id) { return doc.getElementById(id); }
+  function pick(ar, en) { return EN ? en : ar; }
+  function num(n) { return '<span class="num">' + n + '</span>'; }
+  function thousands(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function buzz(pattern) { try { if (navigator.vibrate) { navigator.vibrate(pattern); } } catch (e) { /* no haptics here */ } }
+
+  var S = {
+    qibla: pick('اتجاه القبلة', 'Qibla direction'),
+    tasbih: pick('السبحة', 'Tasbih'),
+    fromCity: pick('محسوبة من مدينة ', 'Worked out from '),
+    fromGps: pick('محسوبة من موقعك الحالي', 'Worked out from your current location'),
+    fromNorth: pick(' من الشمال', ' from north'),
+    facing: pick('أنت الآن باتجاه القبلة', 'You are facing the Qibla'),
+    turnRight: pick('أدِر الهاتف إلى اليمين', 'Turn the phone to the right'),
+    turnLeft: pick('أدِر الهاتف إلى اليسار', 'Turn the phone to the left'),
+    flat: pick('أمسك الهاتف أفقياً، ثم أدِره حتى تصل الكعبة إلى السهم.', 'Hold the phone flat, then turn until the Kaaba reaches the arrow.'),
+    noCompass: pick('بوصلة هذا الجهاز غير متاحة. الشمال أعلى الدائرة، والقبلة عند العلامة الذهبية.',
+                    'This device has no compass available. North is at the top of the dial and the Qibla is at the gold mark.'),
+    askCompass: pick('اضغط «تفعيل البوصلة» ليدور القرص مع حركة الهاتف.', 'Tap “Turn on the compass” so the dial follows the phone.'),
+    denied: pick('لم يسمح الهاتف باستخدام البوصلة. اسمح بـ«الحركة والاتجاه» من إعدادات المتصفح ثم أعد المحاولة.',
+                 'The phone did not allow the compass. Allow “Motion & Orientation” in the browser settings, then try again.'),
+    enable: pick('تفعيل البوصلة', 'Turn on the compass'),
+    locate: pick('تحديد موقعي بدقة', 'Use my exact location'),
+    locating: pick('جارٍ تحديد موقعك…', 'Finding your location…'),
+    locFail: pick('تعذّر تحديد الموقع، فبقي الحساب من المدينة المختارة.', 'Location was not available, so the selected city is still used.'),
+    weak: pick('إشارة البوصلة ضعيفة: حرّك الهاتف في الهواء على شكل الرقم 8، وأبعده عن المعادن.',
+               'The compass signal is weak: move the phone in a figure of 8, away from metal.'),
+    distance: pick('المسافة إلى الكعبة', 'Distance to the Kaaba'),
+    bearing: pick('زاوية القبلة', 'Qibla bearing'),
+    declination: pick('تصحيح الشمال المغناطيسي', 'Magnetic north correction'),
+    km: pick(' كم', ' km'),
+    east: pick(' شرقاً', ' E'), west: pick(' غرباً', ' W'),
+    dirs: EN ? ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']
+             : ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'],
+    toward: pick('باتجاه ', 'toward the '),
+    cardinals: EN ? ['N', 'E', 'S', 'W'] : ['ش', 'ق', 'ج', 'غ'],
+    today: pick('اليوم ', 'Today '),
+    rounds: pick('الدورات ', 'Rounds '),
+    total: pick('المجموع ', 'Total '),
+    target: pick('الهدف ', 'Target '),
+    free: pick('عدّ حر', 'Free count'),
+    undo: pick('تراجع', 'Undo'),
+    reset: pick('تصفير', 'Reset'),
+    resetSure: pick('اضغط مرة أخرى للتصفير', 'Tap again to reset'),
+    sound: pick('صوت', 'Sound'),
+    done: pick('اكتمل العدد', 'Count complete'),
+    seqDone: pick('تمّ تسبيح ما بعد الصلاة، تقبّل الله', 'The after-prayer tasbih is complete'),
+    tapHint: pick('اضغط في أي مكان من الدائرة للعدّ', 'Tap anywhere on the ring to count'),
+    step: pick('الخطوة ', 'Step ')
+  };
+
+  /* =====================================================================
+   * Qibla
+   * ===================================================================== */
+
+  var KAABA = { lat: 21.4225, lng: 39.8262 }, RAD = Math.PI / 180;
+  function qiblaBearing(lat, lng) {
+    var p1 = lat * RAD, p2 = KAABA.lat * RAD, dl = (KAABA.lng - lng) * RAD;
+    var y = Math.sin(dl) * Math.cos(p2), x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (Math.atan2(y, x) / RAD + 360) % 360;
+  }
+  function kaabaDistance(lat, lng) {
+    var p1 = lat * RAD, p2 = KAABA.lat * RAD, dp = p2 - p1, dl = (KAABA.lng - lng) * RAD;
+    var a = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  // A phone compass points to magnetic north; the qibla angle is measured from true north.
+  function declination(lat, lng) {
+    try { var d = root.Declination ? root.Declination(lat, lng, new Date()) : 0; return (typeof d === 'number' && isFinite(d)) ? d : 0; }
+    catch (e) { return 0; }
+  }
+
+  var Q = { open: false, gps: null, heading: null, shown: 0, target: 0, raf: 0, listening: false, aligned: false, weak: false, state: '' };
+
+  function qPlace() {
+    if (Q.gps) { return { lat: Q.gps.lat, lng: Q.gps.lng, gps: true, name: '' }; }
+    var c = App.city();
+    return { lat: c.lat, lng: c.lng, gps: !!c.geo, name: c.name };
+  }
+  function qFacts() {
+    var p = qPlace(), b = qiblaBearing(p.lat, p.lng), d = declination(p.lat, p.lng);
+    return { place: p, bearing: b, decl: d, dist: kaabaDistance(p.lat, p.lng) };
+  }
+  function dirName(deg) { return S.dirs[Math.round(deg / 45) % 8]; }
+
+  var CARD = [[160, 50], [270, 160], [160, 270], [50, 160]];
+  function buildDial() {
+    var s = '', i, a, major, r1, r2;
+    for (i = 0; i < 72; i++) {
+      a = i * 5; major = a % 30 === 0;
+      r1 = major ? 126 : 132; r2 = 142;
+      s += '<line x1="160" y1="' + (160 - r2) + '" x2="160" y2="' + (160 - r1) + '" transform="rotate(' + a + ' 160 160)" stroke="#f5eedc" stroke-opacity="' +
+           (major ? '0.75' : '0.3') + '" stroke-width="' + (major ? 2 : 1) + '" stroke-linecap="round"/>';
+    }
+    // Letters sit at the four points and are turned back upright as the dial rotates (see qRender).
+    for (i = 0; i < 4; i++) {
+      s += '<text id="qC' + i + '" x="' + CARD[i][0] + '" y="' + (CARD[i][1] + 8) + '" text-anchor="middle" class="qCard' + (i === 0 ? ' qN' : '') + '">' + S.cardinals[i] + '</text>';
+    }
+    // The Kaaba mark rides on the rim at the qibla angle; a fine line ties it to the centre.
+    s += '<g id="qMark"><line x1="160" y1="160" x2="160" y2="44" stroke="#f2c66d" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>' +
+         '<g transform="translate(160 22)"><g id="qKaaba"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#0a1220" stroke="#f2c66d" stroke-width="2"/>' +
+         '<rect x="-15" y="-7" width="30" height="5" fill="#f2c66d"/><rect x="2" y="2" width="7" height="13" rx="1.5" fill="#f2c66d" fill-opacity="0.85"/></g></g></g>';
+    $('qDial').innerHTML = s;
+  }
+  function qRender() {
+    Q.raf = 0;
+    if (!Q.open) { return; }
+    var f = Q.facts, live = Q.heading !== null;
+    if (live) {
+      // Ease toward the newest reading along the shorter way round.
+      var d = ((Q.target - Q.shown + 540) % 360) - 180;
+      Q.shown = (Q.shown + d * 0.22 + 360) % 360;
+      if (Math.abs(d) > 0.3) { Q.raf = root.requestAnimationFrame(qRender); }
+    } else { Q.shown = 0; }
+    var rot = 'rotate(' + (-Q.shown).toFixed(2) + 'deg)';
+    $('qDial').style.webkitTransform = rot; $('qDial').style.transform = rot;
+    $('qMark').setAttribute('transform', 'rotate(' + f.bearing.toFixed(2) + ' 160 160)');
+    $('qKaaba').setAttribute('transform', 'rotate(' + (Q.shown - f.bearing).toFixed(2) + ')');
+    for (var k = 0; k < 4; k++) { $('qC' + k).setAttribute('transform', 'rotate(' + Q.shown.toFixed(2) + ' ' + CARD[k][0] + ' ' + CARD[k][1] + ')'); }
+
+    var off = ((f.bearing - Q.shown + 540) % 360) - 180, aligned = live && Math.abs(off) <= 4;
+    if (aligned && !Q.aligned) { buzz([40, 50, 40]); }
+    Q.aligned = aligned;
+    $('qStage').className = aligned ? 'on' : '';
+    var state;
+    if (!live) { state = Q.state || S.noCompass; }
+    else if (aligned) { state = S.facing; }
+    else { state = (off > 0 ? S.turnRight : S.turnLeft) + ' ' + num(Math.round(Math.abs(off)) + '°'); }
+    $('qState').innerHTML = state;
+    $('qState').className = aligned ? 'on' : '';
+    $('qWeak').className = (live && Q.weak) ? '' : 'hidden';
+  }
+  function qDraw() { if (!Q.raf) { Q.raf = root.requestAnimationFrame(qRender); } }
+  function qText() {
+    var f = Q.facts = qFacts(), p = f.place;
+    $('qFrom').innerHTML = p.gps ? S.fromGps : S.fromCity + p.name;
+    $('qDeg').innerHTML = num(Math.round(f.bearing) + '°');
+    $('qDegSub').innerHTML = S.toward + dirName(f.bearing);
+    $('qFacts').innerHTML =
+      '<div><span>' + S.bearing + '</span><b>' + num(f.bearing.toFixed(1) + '°') + S.fromNorth + '</b></div>' +
+      '<div><span>' + S.distance + '</span><b>' + num(thousands(Math.round(f.dist))) + S.km + '</b></div>' +
+      '<div><span>' + S.declination + '</span><b>' + num(Math.abs(f.decl).toFixed(1) + '°') + (f.decl >= 0 ? S.east : S.west) + '</b></div>';
+    qDraw();
+  }
+  function onOrient(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+      h = e.webkitCompassHeading;                                   // iPhone: clockwise from magnetic north
+      Q.weak = typeof e.webkitCompassAccuracy === 'number' && (e.webkitCompassAccuracy < 0 || e.webkitCompassAccuracy > 25);
+    } else if (e.absolute === true && typeof e.alpha === 'number') {
+      h = 360 - e.alpha;                                            // Android: alpha grows counter-clockwise
+    }
+    if (h === null) { return; }
+    var turn = 0;
+    try { turn = (root.screen.orientation && typeof root.screen.orientation.angle === 'number') ? root.screen.orientation.angle : (root.orientation || 0); } catch (x) { turn = 0; }
+    Q.target = (h + turn + (Q.facts ? Q.facts.decl : 0) + 720) % 360;
+    if (Q.heading === null) { Q.shown = Q.target; $('qEnable').className = 'hidden'; }
+    Q.heading = Q.target;
+    qDraw();
+  }
+  function listen() {
+    if (Q.listening) { return; }
+    Q.listening = true;
+    if ('ondeviceorientationabsolute' in root) { root.addEventListener('deviceorientationabsolute', onOrient, true); }
+    root.addEventListener('deviceorientation', onOrient, true);
+    // No reading after a moment means there is no compass to follow (a computer, or a blocked sensor).
+    setTimeout(function () { if (Q.heading === null && Q.open) { Q.state = S.noCompass; qDraw(); } }, 2500);
+  }
+  function unlisten() {
+    if (!Q.listening) { return; }
+    Q.listening = false;
+    root.removeEventListener('deviceorientationabsolute', onOrient, true);
+    root.removeEventListener('deviceorientation', onOrient, true);
+  }
+  function needsAsk() { return typeof root.DeviceOrientationEvent !== 'undefined' && typeof root.DeviceOrientationEvent.requestPermission === 'function'; }
+  function enableCompass() {
+    if (!needsAsk()) { listen(); return; }
+    try {
+      root.DeviceOrientationEvent.requestPermission().then(function (res) {
+        if (res === 'granted') { listen(); } else { Q.state = S.denied; qDraw(); }
+      })['catch'](function () { Q.state = S.denied; qDraw(); });
+    } catch (e) { Q.state = S.denied; qDraw(); }
+  }
+  function locate(silent) {
+    if (!navigator.geolocation) { if (!silent) { $('qFrom').innerHTML = S.locFail; } return; }
+    if (!silent) { $('qFrom').innerHTML = S.locating; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      Q.gps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      $('qLocate').className = 'hidden';
+      if (Q.open) { qText(); }
+    }, function () { if (!silent && Q.open) { qText(); $('qFrom').innerHTML = S.locFail; } },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 });
+  }
+  function openQibla() {
+    Q.open = true; Q.heading = null; Q.aligned = false; Q.weak = false;
+    Q.state = needsAsk() ? S.askCompass : S.flat;
+    $('qEnable').className = needsAsk() ? '' : 'hidden';
+    $('qLocate').className = (Q.gps || App.city().geo || !navigator.geolocation) ? 'hidden' : '';
+    $('qibla').className = 'layer';
+    $('qibla').scrollTop = 0;
+    qText();
+    if (!needsAsk()) { listen(); }
+    // Where location is already allowed, use the exact spot without asking again.
+    try {
+      if (!Q.gps && navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r && r.state === 'granted' && Q.open) { locate(true); } })['catch'](function () { /* ignore */ });
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function closeQibla() {
+    Q.open = false;
+    unlisten();
+    if (Q.raf) { root.cancelAnimationFrame(Q.raf); Q.raf = 0; }
+    $('qibla').className = 'layer hidden';
+  }
+
+  /* =====================================================================
+   * Tasbih
+   * ===================================================================== */
+
+  var TAHLIL = 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير';
+  var DHIKR = [
+    { id: 'salah', name: pick('بعد الصلاة', 'After prayer'), steps: [
+      { ar: 'سبحان الله', en: 'Glory be to Allah', n: 33 },
+      { ar: 'الحمد لله', en: 'All praise is due to Allah', n: 33 },
+      { ar: 'الله أكبر', en: 'Allah is the Greatest', n: 33 },
+      { ar: TAHLIL, en: 'There is no god but Allah alone, with no partner. His is the dominion and His is the praise, and He has power over all things', n: 1, long: true }
+    ] },
+    { id: 'subhan', tl: 'Subhan Allah', ar: 'سبحان الله', en: 'Glory be to Allah', n: 33 },
+    { id: 'hamd', tl: 'Alhamdulillah', ar: 'الحمد لله', en: 'All praise is due to Allah', n: 33 },
+    { id: 'akbar', tl: 'Allahu Akbar', ar: 'الله أكبر', en: 'Allah is the Greatest', n: 33 },
+    { id: 'tahlil', tl: 'La ilaha illa Allah', ar: 'لا إله إلا الله', en: 'There is no god but Allah', n: 100 },
+    { id: 'istighfar', tl: 'Astaghfirullah', ar: 'أستغفر الله', en: 'I seek the forgiveness of Allah', n: 100 },
+    { id: 'bihamdih', tl: 'Subhan Allahi wa bihamdih', ar: 'سبحان الله وبحمده', en: 'Glory and praise be to Allah', n: 100 },
+    { id: 'salawat', tl: 'Salawat', ar: 'اللهم صلِّ وسلّم على نبينا محمد', en: 'O Allah, send blessings and peace upon our Prophet Muhammad', n: 100 },
+    { id: 'hawqala', tl: 'La hawla wa la quwwata illa billah', ar: 'لا حول ولا قوة إلا بالله', en: 'There is no power and no strength except through Allah', n: 100 },
+    { id: 'free', name: S.free, ar: 'ذِكر الله', en: 'Remembrance of Allah', n: 0 }
+  ];
+  var TARGETS = [33, 99, 100, 1000, 0], T_KEY = 'prayer-mobile-tasbih-v1';
+
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function loadT() {
+    var t = { sel: 'salah', counts: {}, targets: {}, step: 0, rounds: 0, total: 0, day: dayKey(), today: 0, sound: 0 };
+    try {
+      var o = JSON.parse(localStorage.getItem(T_KEY) || 'null');
+      if (o && typeof o === 'object') {
+        if (typeof o.sel === 'string') { t.sel = o.sel; }
+        if (o.counts && typeof o.counts === 'object') { t.counts = o.counts; }
+        if (o.targets && typeof o.targets === 'object') { t.targets = o.targets; }
+        t.step = o.step | 0; t.rounds = o.rounds | 0; t.total = o.total | 0; t.sound = o.sound ? 1 : 0;
+        if (o.day === t.day) { t.today = o.today | 0; }
+      }
+    } catch (e) { /* first use */ }
+    if (!findD(t.sel)) { t.sel = 'salah'; }
+    return t;
+  }
+  function saveT() { try { localStorage.setItem(T_KEY, JSON.stringify(T)); } catch (e) { /* ignore */ } }
+  function findD(id) { for (var i = 0; i < DHIKR.length; i++) { if (DHIKR[i].id === id) { return DHIKR[i]; } } return null; }
+  var T = loadT(), tOpen = false, resetArmed = 0, lock = 0, audioCtx = null;
+
+  function cur() {
+    var d = findD(T.sel);
+    if (d.steps) {
+      var i = Math.max(0, Math.min(d.steps.length - 1, T.step)), s = d.steps[i];
+      return { d: d, ar: s.ar, en: s.en, n: s.n, long: !!s.long, seq: true, stepNo: i + 1, steps: d.steps.length };
+    }
+    var n = typeof T.targets[d.id] === 'number' ? T.targets[d.id] : d.n;
+    return { d: d, ar: d.ar, en: d.en, n: n, long: false, seq: false };
+  }
+  function count() { return T.counts[T.sel] | 0; }
+
+  function buildRing() {
+    var s = '', i, a, x, y;
+    for (i = 0; i < 33; i++) {
+      a = (i * 360 / 33 - 90) * RAD;
+      x = 160 + 138 * Math.cos(a); y = 160 + 138 * Math.sin(a);
+      s += '<circle class="bead" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8"/>';
+    }
+    $('tRing').innerHTML = '<circle cx="160" cy="160" r="138" fill="none" stroke="#f5eedc" stroke-opacity="0.14" stroke-width="2"/>' + s;
+  }
+  function tick() {
+    if (!T.sound) { return; }
+    try {
+      audioCtx = audioCtx || new (root.AudioContext || root.webkitAudioContext)();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime;
+      o.type = 'triangle'; o.frequency.value = 1500;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.07);
+    } catch (e) { /* no sound on this device */ }
+  }
+  function renderChips() {
+    var html = '';
+    for (var i = 0; i < DHIKR.length; i++) {
+      var d = DHIKR[i];
+      html += '<button class="chip' + (d.id === T.sel ? ' on' : '') + '" data-id="' + d.id + '">' + (d.name || (EN ? d.tl : d.ar)) + '</button>';
+    }
+    $('tChips').innerHTML = html;
+    var on = $('tChips').querySelector('.on');
+    try { if (on && on.scrollIntoView) { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } } catch (e) { /* older browsers */ }
+  }
+  function renderT(bump) {
+    var c = cur(), n = count(), beads = $('tRing').querySelectorAll('.bead');
+    // The ring always shows the place within a round of 33 beads.
+    var lit = c.n === 1 ? (n ? 33 : 0) : (n === 0 ? 0 : ((n - 1) % 33) + 1), i;
+    for (i = 0; i < beads.length; i++) {
+      beads[i].setAttribute('class', 'bead' + (i < lit ? ' lit' : '') + (i === lit - 1 ? ' head' : ''));
+      beads[i].setAttribute('r', i === lit - 1 ? '11' : '8');
+    }
+    $('tCount').innerHTML = thousands(n);
+    $('tOf').innerHTML = c.n ? '/ ' + thousands(c.n) : '∞';
+    $('tText').innerHTML = c.ar;
+    $('tText').className = c.long ? 'long' : '';
+    $('tMean').innerHTML = EN ? c.en : '';
+    $('tStep').innerHTML = c.seq ? S.step + num(c.stepNo) + ' / ' + num(c.steps) : '';
+    $('tTarget').innerHTML = c.seq ? S.target + num('100') : S.target + num(c.n ? thousands(c.n) : '∞');
+    $('tTarget').disabled = c.seq;
+    $('tSound').className = T.sound ? 'on' : '';
+    $('tReset').innerHTML = resetArmed ? S.resetSure : S.reset;
+    $('tReset').className = resetArmed ? 'arm' : '';
+    $('tStats').innerHTML = '<span>' + S.today + num(thousands(T.today)) + '</span><span>' + S.rounds + num(thousands(T.rounds)) + '</span><span>' + S.total + num(thousands(T.total)) + '</span>';
+    if (bump) {
+      var el = $('tCount'); el.className = '';
+      void el.offsetWidth;            // restart the small pulse on every tap
+      el.className = 'bump';
+    }
+    $('tasbihSub').innerHTML = S.today + num(thousands(T.today));
+  }
+  function complete(c) {
+    T.rounds++;
+    buzz([60, 60, 120]);
+    $('tPad').className = 'done';
+    setTimeout(function () { $('tPad').className = ''; }, 900);
+    if (c.seq) {
+      if (T.step < c.steps - 1) {
+        // Move on to the next phrase of the set after a short pause.
+        lock = Date.now() + 700;
+        setTimeout(function () { T.step++; T.counts[T.sel] = 0; saveT(); renderT(); }, 700);
+      } else {
+        App.toast(S.seqDone, 4000);
+        lock = Date.now() + 1200;
+        setTimeout(function () { T.step = 0; T.counts[T.sel] = 0; saveT(); renderT(); }, 1200);
+      }
+    } else {
+      App.toast(S.done + ': ' + num(thousands(c.n)), 2500);
+    }
+  }
+  function tap() {
+    if (Date.now() < lock) { return; }
+    if (T.day !== dayKey()) { T.day = dayKey(); T.today = 0; }
+    var c = cur(), n = count();
+    if (c.n && n >= c.n) { n = 0; }       // a finished count starts over on the next tap
+    n++;
+    T.counts[T.sel] = n; T.total++; T.today++;
+    resetArmed = 0;
+    tick();
+    if (c.n && n === c.n) { complete(c); } else { buzz(12); }
+    saveT();
+    renderT(true);
+  }
+  function openTasbih() {
+    tOpen = true; resetArmed = 0;
+    if (T.day !== dayKey()) { T.day = dayKey(); T.today = 0; }
+    $('tasbih').className = 'layer';
+    $('tasbih').scrollTop = 0;
+    renderChips(); renderT();
+  }
+  function closeTasbih() { tOpen = false; $('tasbih').className = 'layer hidden'; saveT(); }
+
+  /* =====================================================================
+   * Wiring
+   * ===================================================================== */
+
+  $('toolQiblaT').innerHTML = S.qibla; $('toolTasbihT').innerHTML = S.tasbih;
+  $('qTitle').innerHTML = S.qibla; $('tTitle').innerHTML = S.tasbih;
+  $('qEnable').innerHTML = S.enable; $('qLocate').innerHTML = S.locate;
+  $('qWeak').innerHTML = S.weak; $('qHint').innerHTML = S.flat;
+  $('tUndo').innerHTML = S.undo; $('tSoundT').innerHTML = S.sound; $('tHint').innerHTML = S.tapHint;
+  buildDial(); buildRing();
+
+  $('openQibla').addEventListener('click', openQibla);
+  $('qiblaX').addEventListener('click', closeQibla);
+  $('qEnable').addEventListener('click', enableCompass);
+  $('qLocate').addEventListener('click', function () { locate(false); });
+
+  $('openTasbih').addEventListener('click', openTasbih);
+  $('tasbihX').addEventListener('click', closeTasbih);
+  var pad = $('tPad');
+  if (root.PointerEvent) { pad.addEventListener('pointerdown', function (e) { e.preventDefault(); tap(); }); }
+  else { pad.addEventListener('touchstart', function (e) { e.preventDefault(); tap(); }); pad.addEventListener('mousedown', tap); }
+  pad.addEventListener('keydown', function (e) { if (e.keyCode === 13 || e.keyCode === 32) { e.preventDefault(); tap(); } });
+  $('tChips').addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== this && !el.getAttribute('data-id')) { el = el.parentNode; }
+    if (!el || el === this) { return; }
+    T.sel = el.getAttribute('data-id'); resetArmed = 0;
+    saveT(); renderChips(); renderT();
+  });
+  $('tUndo').addEventListener('click', function () {
+    var n = count();
+    if (n > 0) { T.counts[T.sel] = n - 1; T.total = Math.max(0, T.total - 1); T.today = Math.max(0, T.today - 1); saveT(); }
+    resetArmed = 0; renderT();
+  });
+  $('tTarget').addEventListener('click', function () {
+    var c = cur();
+    if (c.seq) { return; }
+    var i = TARGETS.indexOf(c.n);
+    T.targets[T.sel] = TARGETS[(i + 1) % TARGETS.length];
+    saveT(); renderT();
+  });
+  // Reset asks for a second tap instead of a dialog, and forgets the first after a few seconds.
+  $('tReset').addEventListener('click', function () {
+    if (resetArmed && Date.now() - resetArmed < 4000) { T.counts[T.sel] = 0; T.step = 0; resetArmed = 0; saveT(); }
+    else { resetArmed = Date.now(); setTimeout(function () { if (resetArmed && Date.now() - resetArmed >= 3900) { resetArmed = 0; if (tOpen) { renderT(); } } }, 4000); }
+    renderT();
+  });
+  $('tSound').addEventListener('click', function () { T.sound = T.sound ? 0 : 1; saveT(); renderT(); if (T.sound) { tick(); } });
+
+  // The two tiles on the main page show the qibla angle for the chosen city and today's tasbih count.
+  var tileKey = '';
+  function tiles() {
+    var c = App.city(), key = c.lat + ',' + c.lng;
+    if (key !== tileKey) { tileKey = key; $('qiblaSub').innerHTML = num(Math.round(qiblaBearing(c.lat, c.lng)) + '°') + ' ' + S.toward + dirName(qiblaBearing(c.lat, c.lng)); }
+    if (Q.open && !Q.gps && Q.facts && (Q.facts.place.lat !== c.lat || Q.facts.place.lng !== c.lng)) { qText(); }
+  }
+  tiles(); setInterval(tiles, 3000);
+  if (T.day !== dayKey()) { T.day = dayKey(); T.today = 0; }
+  $('tasbihSub').innerHTML = S.today + num(thousands(T.today));
+
+  root.Tools = {
+    openQibla: openQibla, closeQibla: closeQibla, openTasbih: openTasbih, closeTasbih: closeTasbih,
+    bearing: qiblaBearing, distance: kaabaDistance, declination: declination,
+    feed: onOrient, q: Q, t: T, tap: tap
+  };
+})(typeof window !== 'undefined' ? window : this);
 </script>
 </body>
 </html>
