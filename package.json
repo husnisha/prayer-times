@@ -1,0 +1,15 @@
+{
+  "name": "prayer-times-ios",
+  "version": "1.8.0",
+  "private": true,
+  "description": "iPhone app for the prayer times page: the web page in www/, wrapped with Capacitor.",
+  "dependencies": {
+    "@capacitor/core": "7.6.11",
+    "@capacitor/ios": "7.6.11",
+    "@capacitor/haptics": "7.0.5",
+    "@capacitor/local-notifications": "7.0.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

@@ -1,0 +1,78 @@
+# Builds the iPhone app on a Mac runner and publishes the .ipa as a release.
+# The app is not signed here: it is signed on installation with the owner's own Apple ID.
+name: Build iPhone app
+
+on:
+  push:
+    branches: [ios-app]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Create the Xcode project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Name, permissions, icon and launch image
+        run: |
+          set -euo pipefail
+          PLIST=ios/App/App/Info.plist
+          plutil -replace CFBundleDisplayName -string "أوقات الصلاة" "$PLIST"
+          plutil -replace NSLocationWhenInUseUsageDescription -string "يُستخدم موقعك لحساب اتجاه القبلة وأوقات الصلاة في مكانك. Your location is used to work out the Qibla direction and prayer times where you are." "$PLIST"
+          plutil -replace NSMotionUsageDescription -string "تُستخدم بوصلة الهاتف لإظهار اتجاه القبلة. The compass is used to show the Qibla direction." "$PLIST"
+          plutil -replace UIBackgroundModes -json '["audio"]' "$PLIST"
+          plutil -replace UISupportedInterfaceOrientations -json '["UIInterfaceOrientationPortrait"]' "$PLIST"
+          plutil -replace ITSAppUsesNonExemptEncryption -bool false "$PLIST"
+          ASSETS=ios/App/App/Assets.xcassets
+          for f in "$ASSETS"/AppIcon.appiconset/*.png; do cp resources/icon-1024.png "$f"; done
+          for f in "$ASSETS"/Splash.imageset/*.png; do cp resources/splash-2732.png "$f"; done
+          plutil -p "$PLIST"
+
+      - name: Build without signing
+        run: |
+          set -euo pipefail
+          cd ios/App
+          if [ -d App.xcworkspace ]; then TARGET=(-workspace App.xcworkspace); else TARGET=(-project App.xcodeproj); fi
+          xcodebuild "${TARGET[@]}" -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath "$GITHUB_WORKSPACE/build" \
+            MARKETING_VERSION=1.8 CURRENT_PROJECT_VERSION=18 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 80
+
+      - name: Package the .ipa
+        run: |
+          set -euo pipefail
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry PrayerTimes.ipa Payload
+          ls -la PrayerTimes.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrayerTimes-ipa
+          path: PrayerTimes.ipa
+
+      - name: Publish as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest PrayerTimes.ipa --target "$GITHUB_SHA" --prerelease \
+            --title "Prayer Times for iPhone 1.8 (unsigned)" \
+            --notes "Unsigned build of the iPhone app. Install it with Sideloadly or AltStore, which sign it with your own Apple ID."

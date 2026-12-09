@@ -1,0 +1,10 @@
+{
+  "appId": "com.husnisha.prayertimes",
+  "appName": "PrayerTimes",
+  "webDir": "www",
+  "backgroundColor": "#0a1220",
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#0a1220"
+  }
+}
