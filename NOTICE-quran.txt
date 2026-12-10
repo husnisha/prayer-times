@@ -13,3 +13,11 @@ Font: KFGQPC HAFS Uthmanic Script, version 18 (UthmanicHafs1Ver18.ttf), embedded
 
 Recitations are streamed, not stored: verse files from https://everyayah.com, with whole surahs from
    https://www.mp3quran.net as a fallback.
+
+Countries and cities
+   The offline list of countries and cities comes from GeoNames (https://www.geonames.org), licensed
+   CC BY 4.0, through the packages i18n-cities and @triplestepab/all-the-cities (both MIT).
+
+Nearby mosques
+   Looked up live from OpenStreetMap (https://www.openstreetmap.org/copyright, ODbL) through the public
+   Overpass API; nothing is stored in the page.
