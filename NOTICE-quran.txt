@@ -18,6 +18,14 @@ Countries and cities
    The offline list of countries and cities comes from GeoNames (https://www.geonames.org), licensed
    CC BY 4.0, through the packages i18n-cities and @triplestepab/all-the-cities (both MIT).
 
+Adhkar, duas and hadith
+   Morning and evening adhkar, the supplications of "Hisn al-Muslim" (Sa'id ibn Ali ibn Wahf al-Qahtani) and
+   the forty hadith of al-Nawawi: text from the npm packages @kazishariar/morning-evening-adhkar-data,
+   @kazishariar/hisnul-muslim-data and @kazishariar/nawawi-40-hadith-data (1.0.3), published under CC BY 4.0
+   by the "Dua Speed Reader Research Collective". Spacing and brackets were tidied; the wording is unchanged.
+   The ninety-nine names of Allah: list from github.com/KabDeveloper/99-Names-Of-Allah, with a few vowel marks
+   corrected.
+
 Nearby mosques
    Looked up live from OpenStreetMap (https://www.openstreetmap.org/copyright, ODbL) through the public
    Overpass API; nothing is stored in the page.
