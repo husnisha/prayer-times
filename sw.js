@@ -1,6 +1,6 @@
 // Keeps the page on the phone so it opens without a connection after the first visit.
 // Only this site's own files are handled; recitations, radio and weather always come from the network.
-var CACHE = 'prayer-times-3.3';
+var CACHE = 'prayer-times-3.4';
 var FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mask-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

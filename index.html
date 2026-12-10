@@ -662,6 +662,28 @@ html[lang="en"] #rInfo { direction: ltr; }
 #updateBar { position: fixed; z-index: 70; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 16px; background: #10203c; border: 1.5px solid #f2c66d; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); font-size: 14.5px; line-height: 1.5; }
 #updateBar.hidden { display: none; }
 #updateBar button { flex: 0 0 auto; padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 14.5px; color: #1b1204; background: linear-gradient(180deg, #f8d98f, #eab84f); }
+
+/* ===== Version 3.4: the reading mark ===== */
+#rMark { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 8px; direction: rtl; min-height: 34px; padding: 8px 14px calc(env(safe-area-inset-bottom) + 8px) 14px; font-family: "TajawalAr", "TajawalLatin", sans-serif; font-weight: 700; font-size: 13.5px; line-height: 1.5; color: #7a4f10; background: #f1e5c6; border-top: 1px solid rgba(138, 90, 18, 0.35); }
+html[lang="en"] #rMark { direction: ltr; }
+#rMark svg { flex: 0 0 auto; width: 17px; height: 17px; }
+#rMarkText { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rMark button { flex: 0 0 auto; padding: 6px 13px; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1.5; color: #5c3d0c; border: 1.5px solid rgba(138, 90, 18, 0.5); }
+#rMark #rMarkSet { color: #fffaf0; background: #8a5a12; border-color: #8a5a12; }
+#rMark.on button { display: none; }
+#rMark.on { color: #8a6a2a; font-weight: 500; }
+#reader.night #rMark { color: #f2c66d; background: #0c1d17; border-top-color: rgba(242, 198, 109, 0.3); }
+#reader.night #rMark button { color: #f2c66d; border-color: rgba(242, 198, 109, 0.5); }
+#reader.night #rMark #rMarkSet { color: #1b1204; background: #f2c66d; border-color: #f2c66d; }
+#readMark { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 13px 16px; border-radius: 18px; text-align: start; color: #f2c66d; background: linear-gradient(160deg, #1a2d52, #0e1930); border: 1px solid rgba(242, 198, 109, 0.42); }
+#readMark.hidden { display: none; }
+#readMark svg { flex: 0 0 auto; width: 24px; height: 24px; }
+#readMark .tx { flex: 1 1 auto; min-width: 0; }
+#readMark b { display: block; font-family: "KufiAr", "TajawalLatin", "TajawalAr", sans-serif; font-weight: 700; font-size: 16.5px; line-height: 1.5; color: #f5eedc; }
+#readMark .tx span { display: block; margin-top: 1px; font-size: 13px; line-height: 1.6; color: #aab6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#readMark .tx span .num { display: inline; }
+#readMark i { flex: 0 0 auto; font-style: normal; font-size: 24px; line-height: 1; color: #f2c66d; }
+html[lang="en"] #readMark i { transform: scaleX(-1); }
 </style>
 </head>
 <body class="theme-night">
@@ -713,6 +735,7 @@ html[lang="en"] #rInfo { direction: ltr; }
     <div id="week"><div id="weekHead"><b data-t="weekTitle">صلواتي هذا الأسبوع</b><span id="weekSum"></span></div><div id="weekGrid"></div></div>
     <button id="gate" class="hidden" data-t="gate">اضغط هنا لتفعيل صوت الأذان</button>
     <div id="daily"></div>
+    <button id="readMark" class="hidden"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg><span class="tx"><b id="readMarkT"></b><span id="readMarkS"></span></span><i aria-hidden="true">‹</i></button>
     <div id="dedication" class="ded" data-h="dedication" aria-label="صدقة جارية .. عن روح والدي سميح الشرباتي و والدتي نجاح أبولبن">
       <span class="d1" data-t="ded1">صدقة جارية</span>
       <span class="rule"></span>
@@ -949,6 +972,7 @@ html[lang="en"] #rInfo { direction: ltr; }
     <div id="rText"></div>
     <div id="rNav"><button id="rPrevS" class="hidden"></button><button id="rNextS" class="hidden"></button></div>
   </div>
+  <div id="rMark" class="on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg><span id="rMarkText"></span><button id="rMarkGo"></button><button id="rMarkSet"></button></div>
 </div>
 
 <div id="surahs" class="layer hidden"><div class="layer-in">
@@ -1799,7 +1823,7 @@ html[lang="en"] #rInfo { direction: ltr; }
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '3.3',
+    lang: lang, t: t, VERSION: '3.4',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -2526,6 +2550,10 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
  * Two ways of reading: one long scroll, with a line where each page of the Madinah Mushaf ends, or one Mushaf
  * page at a time, turned sideways. A strip under the title names the juz, the hizb and its quarter, and the
  * page. The lines themselves are not set as in the printed Mushaf: the text flows to fit the chosen size.
+ *
+ * A reading mark keeps the place reached. It moves by itself while the reader reads on from it, page after
+ * page, and stays where it is when another surah is only being looked at; a bar at the foot of the reader
+ * shows it, returns to it, or sets it here, and a bar on the home screen opens the reader at it.
  */
 (function (root) {
   'use strict';
@@ -2541,13 +2569,16 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
   }
 
   var SIZES = [26, 30, 34, 38, 44, 50, 58, 66];
-  var KEY = 'prayer-mobile-read-v1';        // { size: index, night: 0|1, flip: 0|1, pos: { cardId: { s: surah, a: verse } } }
-  var rd = { open: false, card: null, s: 0, fromList: false, size: 3, night: 0, flip: 0, ayah: 0, page: 0, timer: null };
+  var KEY = 'prayer-mobile-read-v1';        // { size, night, flip, pos: { cardId: { s: surah, a: verse } }, mark: { s, a, p: page, j: juz } }
+  var rd = { open: false, card: null, s: 0, fromList: false, size: 3, night: 0, flip: 0, ayah: 0, page: 0, timer: null, follow: false };
   var T = {
     juz: EN ? 'Juz ' : 'الجزء ', hizb: EN ? 'Hizb ' : 'الحزب ', quarter: EN ? ' · quarter ' : ' · الربع ', page: EN ? 'Page ' : 'صفحة ',
     end: EN ? 'End of page ' : 'نهاية الصفحة ', hintFlip: EN ? 'Swipe sideways to turn the page' : 'اسحب إلى الجانب لتقليب الصفحات',
     hintScroll: EN ? 'Continuous scrolling, with a line at the end of each page' : 'تمرير متواصل، مع خط عند نهاية كل صفحة',
-    mode: EN ? 'Page turning or scrolling' : 'تقليب الصفحات أو التمرير'
+    mode: EN ? 'Page turning or scrolling' : 'تقليب الصفحات أو التمرير',
+    markHere: EN ? 'Your place is saved here as you read' : 'مكان القراءة محفوظ هنا ويتقدّم معك', markAt: EN ? 'Bookmark: ' : 'العلامة: ',
+    markGo: EN ? 'Go to it' : 'انتقال', markSet: EN ? 'Save here' : 'حفظ هنا', markSaved: EN ? 'Bookmark saved here' : 'حُفظت علامة القراءة هنا',
+    resume: EN ? 'Continue reading' : 'متابعة القراءة', ayah: EN ? ' · verse ' : ' · الآية '
   };
 
   /* ---------- Pages, juz and hizb quarters ---------- */
@@ -2592,6 +2623,37 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
   function pos(card) {
     var p = load().pos[card.id];
     return p && card.surahs.indexOf(p.s) >= 0 ? p : null;
+  }
+
+  /* ---------- The reading mark ---------- */
+
+  function mushaf() {
+    for (var i = 0; i < K.CARDS.length; i++) { if (K.CARDS[i].id === 'mushaf') { return K.CARDS[i]; } }
+    return null;
+  }
+  function getMark() { var m = load().mark; return m && m.s >= 1 && m.s <= 114 ? m : null; }
+  function setMark(s, a) {
+    var w = P ? where(s, a || 1) : { page: 0, juz: 0 };
+    save(function (o) { o.mark = { s: s, a: a || 0, p: w.page, j: w.juz }; });
+  }
+  function markText(m, full) {
+    return L('surah') + K.SURAHS[m.s - 1] + (full && m.a > 1 ? T.ayah + num(m.a) : '') + (m.p ? ' · ' + T.page + num(m.p) : '');
+  }
+  function onMark(m) { return !!m && m.s === rd.s && (P ? m.p === rd.page : true); }
+  function drawMark() {
+    var m = getMark();
+    $('rMark').className = rd.follow || !m ? 'on' : '';
+    // Short enough to sit beside the two buttons on a narrow phone: the surah's name and the page number.
+    $('rMarkText').innerHTML = rd.follow || !m ? T.markHere : T.markAt + K.SURAHS[m.s - 1] + (m.p ? ' · ' + (EN ? 'p. ' : 'ص ') + num(m.p) : '');
+  }
+  // The bar on the home screen.
+  function homeMark() {
+    var m = getMark(), el = $('readMark');
+    if (!el) { return; }
+    if (!m || !mushaf() || !root.QuranText) { el.className = 'hidden'; return; }
+    el.className = '';
+    $('readMarkT').innerHTML = T.resume;
+    $('readMarkS').innerHTML = markText(m, true) + (m.j ? ' · ' + T.juz + num(m.j) : '');
   }
 
   /* ---------- The text ---------- */
@@ -2662,10 +2724,16 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
     rd.ayah = (rd.flip ? a <= 1 : $('reader').scrollTop < 40) ? 0 : a;
     info(a || 1);
     save(function (o) { o.pos[rd.card.id] = { s: rd.s, a: rd.ayah }; });
+    // The mark: set on the first reading; after that it follows the reader only while reading on from it.
+    var m = getMark();
+    if (!m || onMark(m)) { rd.follow = true; }
+    if (rd.follow && (!m || m.s !== rd.s || m.a !== rd.ayah)) { setMark(rd.s, rd.ayah); }
+    drawMark();
   }
   function fit() {
-    var box = $('rFlip');
-    if (box) { box.style.height = Math.max(200, window.innerHeight - barBottom()) + 'px'; }
+    var box = $('rFlip'), room = Math.max(200, window.innerHeight - barBottom() - $('rMark').offsetHeight);
+    if (box) { box.style.height = room + 'px'; }
+    $('rPage').style.minHeight = box ? '' : room + 'px';   // keeps the mark's bar at the foot under a short surah
   }
   function goTo(a) {
     var layer = $('reader');
@@ -2707,7 +2775,7 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
   function open(card, from, fromList) {
     root.Player.close();
     var o = load();
-    rd.open = true; rd.card = card; rd.fromList = !!fromList; rd.size = o.size; rd.night = o.night; rd.flip = o.flip;
+    rd.open = true; rd.card = card; rd.fromList = !!fromList; rd.size = o.size; rd.night = o.night; rd.flip = o.flip; rd.follow = false;
     rd.s = from && card.surahs.indexOf(from.s) >= 0 ? from.s : card.surahs[0];
     $('reader').scrollTop = 0;
     show((from && from.a) || 0);
@@ -2718,6 +2786,7 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
     rd.open = false;
     $('reader').className = 'layer hidden';
     $('rText').innerHTML = '';
+    homeMark();
   }
   function leave() {
     var card = rd.card, s = rd.s, back = rd.fromList && card && card.list;
@@ -2769,6 +2838,34 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
   });
   $('rPrevS').addEventListener('click', function () { surah(-1); });
   $('rNextS').addEventListener('click', function () { surah(1); });
+  $('rMarkGo').innerHTML = T.markGo; $('rMarkSet').innerHTML = T.markSet;
+  $('rMarkGo').addEventListener('click', function () {
+    var m = getMark();
+    if (!m) { return; }
+    if (rd.card.surahs.indexOf(m.s) < 0 && mushaf()) { rd.card = mushaf(); rd.fromList = false; }
+    if (rd.card.surahs.indexOf(m.s) < 0) { return; }
+    rd.s = m.s; rd.follow = true;
+    show(m.a);
+  });
+  $('rMarkSet').addEventListener('click', function () {
+    var a = topAyah();
+    rd.ayah = (rd.flip ? a <= 1 : $('reader').scrollTop < 40) ? 0 : a;
+    setMark(rd.s, rd.ayah); rd.follow = true;
+    drawMark();
+    if (root.__app && root.__app.toast) { root.__app.toast(T.markSaved, 2400); }
+  });
+  if ($('readMark')) {
+    $('readMark').addEventListener('click', function () {
+      var m = getMark(), c = mushaf();
+      if (m && c) { open(c, { s: m.s, a: m.a }, false); }
+    });
+  }
+  // A reader who used an earlier version has a remembered place but no mark yet: start the mark from it.
+  (function () {
+    var o = load(), c = mushaf();
+    if (!o.mark && c && o.pos[c.id] && c.surahs.indexOf(o.pos[c.id].s) >= 0) { setMark(o.pos[c.id].s, o.pos[c.id].a); }
+    homeMark();
+  })();
 
   root.Reader = {
     open: open, close: close, pos: pos,
@@ -2781,7 +2878,7 @@ window.QuranPages = {"p":[1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,12
     },
     state: function () {
       return { open: rd.open, card: rd.card ? rd.card.id : null, surah: rd.s, size: SIZES[rd.size], night: rd.night,
-               ayah: rd.ayah, fromList: rd.fromList, flip: rd.flip, page: rd.page };
+               ayah: rd.ayah, fromList: rd.fromList, flip: rd.flip, page: rd.page, follow: rd.follow, mark: getMark() };
     }
   };
 })(typeof window !== 'undefined' ? window : this);
