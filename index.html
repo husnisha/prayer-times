@@ -733,7 +733,7 @@ html[lang="en"] #readMark i { transform: scaleX(-1); }
     <div id="row"></div>
     <div id="night"></div>
     <div id="week"><div id="weekHead"><b data-t="weekTitle">صلواتي هذا الأسبوع</b><span id="weekSum"></span></div><div id="weekGrid"></div></div>
-    <button id="gate" class="hidden" data-t="gate">اضغط هنا لتفعيل صوت الأذان</button>
+    <button id="gate" class="hidden" data-t="gate">المس الشاشة في أي مكان لتفعيل صوت الأذان</button>
     <div id="daily"></div>
     <button id="readMark" class="hidden"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg><span class="tx"><b id="readMarkT"></b><span id="readMarkS"></span></span><i aria-hidden="true">‹</i></button>
     <div id="dedication" class="ded" data-h="dedication" aria-label="صدقة جارية .. عن روح والدي سميح الشرباتي و والدتي نجاح أبولبن">
@@ -1677,7 +1677,7 @@ html[lang="en"] #readMark i { transform: scaleX(-1); }
     'h:gear': 'Settings', 'h:langBtn': 'العربية',
     ded1: 'Sadaqah Jariyah', ded2: 'for the soul of my father', ded3: 'Samih Al-Sharabati', ded4: 'and my mother', ded5: 'Najah Abulaban',
     'h:dedication': 'Sadaqah Jariyah, for the souls of my father Samih Al-Sharabati and my mother Najah Abulaban',
-    gate: 'Tap here to turn on the adhan sound',
+    gate: 'Touch the screen anywhere to turn on the adhan sound',
     shareBtn: 'Share the app', installBtn: 'Install as an app',
     fileNote: 'This page is open from a file on the phone, and the phone blocks internet for files. Card audio, sharing and installing work when it is opened from its web link.',
     notes: 'Once the sound is turned on, the adhan also sounds with the screen off, as long as this page stays open. The cards, weather and city search need an internet connection.',
@@ -1823,7 +1823,7 @@ html[lang="en"] #readMark i { transform: scaleX(-1); }
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '3.4',
+    lang: lang, t: t, VERSION: '3.5',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -2909,6 +2909,7 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
   function defaults() {
     return { country: 0, city: 0, method: 'auto', asr: 1, sound: 1, h24: 1, hijri: 0, awake: 1,
              photo: 1, weather: 1, remind: 1, reciter: 0, place: null, bg: 1,
+             allOn: 1,               // set once the switches below were turned on for a reader of an earlier version
              picked: 0, tzAsk: '',   // picked: the user chose the place; tzAsk: the phone zone they said to ignore
              adj: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
              mute: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 } };
@@ -2933,6 +2934,13 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     if (!pl || typeof pl.lat !== 'number' || typeof pl.lng !== 'number' ||
         Math.abs(pl.lat) > 90 || Math.abs(pl.lng) > 180) { s.place = null; }
     else if (typeof pl.off !== 'number' || !isFinite(pl.off)) { pl.off = Math.max(-12, Math.min(14, Math.round(pl.lng / 15))); }
+    // Version 3.5 turns every switch on once for a reader of an earlier version (the adhan sound, the adhan with
+    // the screen off, the weather with its duas, the reminders, the screen kept awake). A choice made after that stays.
+    if (had && !had.hasOwnProperty('allOn')) {
+      if (s.sound === 0) { s.sound = 1; }
+      s.bg = 1; s.weather = 1; s.remind = 1; s.awake = 1; s.allOn = 1;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e2) { /* kept in memory only */ }
+    }
     // Settings saved before version 2.3 do not say whether the place was chosen: anything but the
     // starting city (Amman) was.
     if (!had || !had.hasOwnProperty('picked')) { s.picked = (s.place || s.country !== 0 || s.city !== 0) ? 1 : 0; }
@@ -3491,19 +3499,37 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     BG.onEnd = function () { bgStart(); };                                   // the last planned adhan has played
     BG.onInterrupt = function () { unlocked = false; updateGate(); };         // a call or another app took the sound
   }
-  // Phones refuse sound that no tap started. One tap here lets the adhan play later by itself.
-  $('gate').addEventListener('click', function () {
+  // Phones refuse sound that no touch started. The first touch anywhere on the page lets the adhan play later
+  // by itself, so nothing has to be pressed on purpose each time the app is opened.
+  function unlockSound() {
     unlocked = true;
     try {
       adhanEl.src = A.silent;
       var p = adhanEl.play();
-      if (p && p.then) { p.then(function () { adhanEl.pause(); })['catch'](function () { /* ignore */ }); }
+      if (p && p.then) {
+        p.then(function () { if (adhanEl.src === A.silent) { adhanEl.pause(); } }, function (err) {
+          // The phone did not count that touch: show the button again and wait for the next one.
+          if (adhanEl.src === A.silent && !(err && err.name === 'AbortError')) { unlocked = false; if (BG) { BG.stop(); } updateGate(); }
+        });
+      }
     } catch (e) { /* ignore */ }
     bgStart();
     wake();
     updateGate();
+  }
+  $('gate').addEventListener('click', function () {
+    if (!unlocked) { unlockSound(); }
     toast(L('gateOn'), 3000);
   });
+  (function () {
+    var moved = false;
+    function touch() { if (S.sound && !unlocked) { unlockSound(); } }
+    document.addEventListener('touchstart', function () { moved = false; }, { capture: true, passive: true });
+    document.addEventListener('touchmove', function () { moved = true; }, { capture: true, passive: true });
+    document.addEventListener('touchend', function () { if (!moved) { touch(); } }, { capture: true, passive: true });
+    document.addEventListener('click', touch, true);
+    document.addEventListener('keydown', touch, true);
+  })();
 
   var began = 0;
   function afterAdhanSound() {
