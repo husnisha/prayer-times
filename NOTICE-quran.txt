@@ -1,0 +1,15 @@
+Quran text and font used by this page
+=====================================
+
+Quran text
+   The Uthmani text of the King Fahd Glorious Quran Printing Complex (Hafs), as published by
+   The Noble Qur'an Encyclopedia (https://quranenc.com) and packaged in quran-json 3.1.2
+   (https://github.com/risan/quran-json, CC BY 4.0). The text is unchanged.
+
+Font: KFGQPC HAFS Uthmanic Script, version 18 (UthmanicHafs1Ver18.ttf), embedded unchanged
+   Copyright (c) 2010 King Fahd Glorious Quran Printing Complex, AlMadinah AlMunawarrah.
+   The font's licence grants, free of cost, the rights to use, copy and distribute it; it must not be
+   sold or modified. This page must therefore stay free of charge for as long as it carries this font.
+
+Recitations are streamed, not stored: verse files from https://everyayah.com, with whole surahs from
+   https://www.mp3quran.net as a fallback.
