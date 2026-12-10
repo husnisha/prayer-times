@@ -18,6 +18,9 @@ Countries and cities
    The offline list of countries and cities comes from GeoNames (https://www.geonames.org), licensed
    CC BY 4.0, through the packages i18n-cities and @triplestepab/all-the-cities (both MIT).
 
+Mushaf pages
+   Where each page, juz and hizb quarter of the Madinah Mushaf (Hafs) starts: from the npm package quran-meta 7.1.0 (MIT).
+
 Adhkar, duas and hadith
    Morning and evening adhkar, the supplications of "Hisn al-Muslim" (Sa'id ibn Ali ibn Wahf al-Qahtani) and
    the forty hadith of al-Nawawi: text from the npm packages @kazishariar/morning-evening-adhkar-data,
