@@ -1727,7 +1727,7 @@ html[dir="rtl"] #rPrevS:before { content: "› "; } html[dir="rtl"] #rNextS:afte
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '3.0',
+    lang: lang, t: t, VERSION: '3.1',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -2679,13 +2679,18 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
   var LEVANT = { JO: 1, PS: 1, IL: 1, SY: 1, LB: 1, IQ: 1 };
   function placeCc(p) { return p.cc || TZ_CC[p.tz] || (p.tz && p.tz.indexOf('America/') === 0 ? 'US' : ''); }
 
+  function nearCountry(p) {
+    var n = p.nearC || (p.cc && window.WorldPlaces && window.WorldPlaces.cc[p.cc] ? window.WorldPlaces.cc[p.cc].n : null);
+    return n ? esc(LANG === 'en' ? n[0] : n[1]) : '';
+  }
   function city() {
     if (S.place) {
       var p = S.place, cc = placeCc(p);
       return {
-        name: p.geo ? L('myLocation') : esc(LANG === 'en' && p.en ? p.en : p.name),
-        country: p.geo ? (p.near ? L('near') + esc(LANG === 'en' || !p.near[1] ? p.near[0] : p.near[1])
-                                 : '<span class="num">' + p.lat.toFixed(2) + '°, ' + p.lng.toFixed(2) + '°</span>')
+        // A place found by the phone's position is shown as the city it falls in (or the closest one), with its country.
+        name: p.geo ? (p.near ? (p.far ? L('near') : '') + esc(LANG === 'en' || !p.near[1] ? p.near[0] : p.near[1]) : L('myLocation'))
+                    : esc(LANG === 'en' && p.en ? p.en : p.name),
+        country: p.geo ? (nearCountry(p) || '<span class="num">' + p.lat.toFixed(2) + '°, ' + p.lng.toFixed(2) + '°</span>')
                        : esc(LANG === 'en' && p.countryEn ? p.countryEn : (p.country || p.admin || '')),
         lat: p.lat, lng: p.lng, geo: !!p.geo,
         zone: p.tz ? { off: p.off, rule: 'intl', tz: p.tz } : { off: p.off },
@@ -3227,7 +3232,7 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     closeSettings(); closeSearch(); closeBig();
     P.hold();
     $('adhanName').innerHTML = D.PRAYERS[key];
-    $('adhanCity').innerHTML = city().geo ? L('adhanHere') : L('adhanCity') + city().name;
+    $('adhanCity').innerHTML = city().geo && !(S.place && S.place.near) ? L('adhanHere') : L('adhanCity') + city().name;
     $('adhanCall').className = ''; $('adhanDua').className = 'hidden';
     $('adhanClose').innerHTML = L('close');
     $('adhan').className = 'layer';
@@ -3324,7 +3329,7 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     { type: 'select', label: L('rowCountry'),
       options: function () {
         var o = list(D.COUNTRIES, function (c, i) { return { v: i, t: c.name }; });
-        if (S.place && !S.place.wl) { o.unshift({ v: 'x', t: S.place.geo ? L('myLocation') : esc(S.place.country || L('fromSearch')) }); }
+        if (S.place && !S.place.wl) { o.unshift({ v: 'x', t: S.place.geo ? (nearCountry(S.place) || L('myLocation')) : esc(S.place.country || L('fromSearch')) }); }
         if (W) { o.push({ v: '', t: L('allCountries'), dis: 1 }); o = o.concat(worldCountries()); }
         return o;
       },
@@ -3341,7 +3346,7 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     { type: 'select', label: L('rowCity'),
       options: function () {
         if (S.place && S.place.wl && W && W.cc[S.place.cc]) { return worldCities(S.place.cc); }
-        if (S.place) { return [{ v: 'x', t: S.place.geo ? L('myLocation') : esc(S.place.name) }]; }
+        if (S.place) { return [{ v: 'x', t: S.place.geo ? city().name : esc(S.place.name) }]; }
         return list(country().cities, function (c, i) { return { v: i, t: c[0] }; });
       },
       get: function () { return S.place ? (S.place.wl ? worldIndex(S.place) : 'x') : S.city; },
@@ -3720,9 +3725,10 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
   // A place at the phone's own position. The nearest listed city gives it a name and a country,
   // and so the calculation method usual there.
   function geoPlace(lat, lng) {
-    var tz = deviceTz(), n = nearest(lat, lng, 60), r = n ? W.cc[n.cc].c[n.i] : null;
-    return { geo: 1, name: '', country: '', admin: '', cc: n ? n.cc : '', lat: lat, lng: lng, tz: tz,
-             off: tz ? todayOffset(tz, lng) : -new Date().getTimezoneOffset() / 60, lang: LANG, near: r ? [r[0], r[1] || 0] : null };
+    var tz = deviceTz(), n = nearest(lat, lng, 300), r = n ? W.cc[n.cc].c[n.i] : null, far = n && n.km > 60;
+    return { geo: 1, name: '', country: '', admin: '', cc: n && !far ? n.cc : '', lat: lat, lng: lng, tz: tz,
+             off: tz ? todayOffset(tz, lng) : -new Date().getTimezoneOffset() / 60, lang: LANG,
+             near: r ? [r[0], r[1] || 0] : null, nearC: n ? [W.cc[n.cc].n[0], W.cc[n.cc].n[1]] : null, far: far ? 1 : 0, id: r ? r[5] : 0 };
   }
 
   /* ---------- Finding the phone's place: satellites first, then the internet ----------
@@ -3739,10 +3745,10 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     function found(pos) {
       var lat = Math.round(pos.coords.latitude * 10000) / 10000, lng = Math.round(pos.coords.longitude * 10000) / 10000;
       finish();
-      setPlace(geoPlace(lat, lng));
+      setPlace(geoPlace(lat, lng)); refreshPlaceName();
       state('');
       if (done) { done(); }
-      toast(L('placeSet') + L('myLocation') + (S.place && S.place.near ? ' — ' + city().country : ''), 4000);
+      toast(L('placeSet') + city().name + (S.place && S.place.near ? ' — ' + city().country : ''), 4000);
     }
     function viaInternet(denied) {
       state(L('geoNet'));
@@ -3884,7 +3890,7 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
           if (!S.place || !S.place.geo) { return; }
           var lat = Math.round(pos.coords.latitude * 10000) / 10000, lng = Math.round(pos.coords.longitude * 10000) / 10000;
           if (km(S.place.lat, S.place.lng, lat, lng) < 20) { return; }
-          setPlace(geoPlace(lat, lng));
+          setPlace(geoPlace(lat, lng)); refreshPlaceName();
           toast(L('placeMoved'), 4000);
         }, function () { /* keep the saved position */ }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
       })['catch'](function () { /* ignore */ });
@@ -3913,7 +3919,19 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
   // switch, or a listed city that has no Arabic name in the list), ask the geocoder for it.
   function refreshPlaceName() {
     var p = S.place;
-    if (!p || !p.id || p.geo || p.lang === LANG || (LANG === 'en' && p.en) || !onWeb) { return; }
+    if (p && p.geo) {                                    // the city a located place falls in: fetch its Arabic name once
+      if (!p.id || !p.near || p.near[1] || LANG !== 'ar' || p.asked || !onWeb) { return; }
+      getJson('https://geocoding-api.open-meteo.com/v1/get?id=' + encodeURIComponent(p.id) + '&language=ar&format=json', function (err, r) {
+        if (S.place !== p) { return; }
+        p.asked = 1;
+        if (!err && r && r.id === p.id && r.name && /[\u0600-\u06FF]/.test(r.name)) { p.near[1] = r.name; }
+        saveSettings(); invalidate(); tick();
+        if (settingsOpen) { renderRows(); }
+        if (noteMode) { showNote(noteMode); }
+      });
+      return;
+    }
+    if (!p || !p.id || p.lang === LANG || (LANG === 'en' && p.en) || !onWeb) { return; }
     getJson('https://geocoding-api.open-meteo.com/v1/get?id=' + encodeURIComponent(p.id) + '&language=' + LANG + '&format=json',
       function (err, r) {
         if (err || !r || !r.name || S.place !== p || p.id !== r.id) { return; }
