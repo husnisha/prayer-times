@@ -88,6 +88,7 @@ button { background: none; border: 0; cursor: pointer; }
 .tone-plum   { background-image: linear-gradient(135deg, #6a2c6e, #35143a); }
 .tone-amber  { background-image: linear-gradient(135deg, #a8771c, #5a3d0c); }
 .tone-mushaf { background-image: linear-gradient(135deg, #0f5c46, #06281f); box-shadow: inset 0 0 0 1.5px rgba(242, 198, 109, 0.75); }
+.tone-read   { background-image: linear-gradient(135deg, #7a4a22, #2c1608); box-shadow: inset 0 0 0 1.5px rgba(242, 198, 109, 0.8); }
 
 /* Share and install */
 #actions { margin-top: 16px; display: flex; gap: 10px; }
@@ -439,6 +440,41 @@ html[lang="en"] #player.verse #pTitle { font-size: clamp(24px, 7.4vw, 36px); }
 .su .c { display: block; font-size: 12.5px; color: #aab6cc; }
 .su.last { border-color: rgba(242, 198, 109, 0.9); background: rgba(242, 198, 109, 0.14); }
 html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16px; line-height: 1.7; }
+
+/* ===== Version 2.2: reading the Quran, without sound and without the internet ===== */
+#reader { background: #f8f0dc; color: #20190c; }
+#reader.night { background: #07130f; color: #fffaf0; }
+#rBarTop { position: -webkit-sticky; position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; direction: ltr; padding: calc(env(safe-area-inset-top) + 8px) 10px 8px 10px; background: #f8f0dc; border-bottom: 1px solid rgba(138, 90, 18, 0.3); }
+#reader.night #rBarTop { background: #07130f; border-bottom-color: rgba(242, 198, 109, 0.3); }
+#rTitle { flex: 1 1 auto; min-width: 0; direction: rtl; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: "KufiAr", "TajawalLatin", "TajawalAr", sans-serif; font-weight: 700; font-size: 20px; line-height: 44px; color: #7a4f10; }
+#reader.night #rTitle { color: #f2c66d; }
+html[lang="en"] #rTitle { direction: ltr; font-family: "TajawalLatin", sans-serif; font-size: 18px; }
+.rbtn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #5c3d0c; background: rgba(138, 90, 18, 0.12); font-family: "TajawalAr", sans-serif; font-weight: 700; font-size: 21px; line-height: 1; }
+.rbtn svg { width: 20px; height: 20px; }
+.rbtn { direction: rtl; }
+.rbtn small { font-family: "TajawalLatin", sans-serif; font-size: 15px; margin-inline-start: 1px; }
+.rbtn:disabled { opacity: 0.35; }
+#reader.night .rbtn { color: #f5eedc; background: rgba(245, 238, 220, 0.12); }
+#rPage { max-width: 760px; margin: 0 auto; padding: 14px 16px calc(env(safe-area-inset-bottom) + 28px) 16px; }
+#rText { font-family: "Hafs", "TajawalAr", serif; font-size: 38px; line-height: 2.05; direction: rtl; text-align: center; }
+@media (min-width: 600px) { #rText { text-align: justify; text-align-last: center; } }
+#rText .an { color: #9a6a12; }
+#reader.night #rText .an { color: #f2c66d; }
+.rHead { margin: 4px auto 6px auto; padding: 10px 14px; max-width: 420px; text-align: center; text-align-last: center; border-radius: 16px; border: 2px solid rgba(138, 90, 18, 0.55); background: rgba(138, 90, 18, 0.08); font-size: 18px; line-height: 1.6; }
+.rHead b { display: block; font-family: "KufiAr", "TajawalLatin", "TajawalAr", sans-serif; font-weight: 700; font-size: 24px; color: #7a4f10; }
+.rHead i { display: block; font-family: "TajawalAr", "TajawalLatin", sans-serif; font-style: normal; font-size: 14px; color: #7d6a45; }
+#reader.night .rHead { border-color: rgba(242, 198, 109, 0.6); background: rgba(242, 198, 109, 0.08); }
+#reader.night .rHead b { color: #f2c66d; }
+#reader.night .rHead i { color: #aab6cc; }
+html[lang="en"] .rHead b { font-family: "TajawalLatin", sans-serif; font-size: 21px; }
+.rBasm { text-align: center; text-align-last: center; color: #7a4f10; }
+#reader.night .rBasm { color: #f2c66d; }
+#rNav { display: flex; gap: 10px; margin-top: 22px; }
+#rNav button { flex: 1 1 0; min-width: 0; padding: 13px 8px; border-radius: 14px; font-weight: 700; font-size: 15px; color: #5c3d0c; background: rgba(138, 90, 18, 0.12); border: 1.5px solid rgba(138, 90, 18, 0.4); }
+#rNav button.hidden { display: block; visibility: hidden; }
+#rPrevS:before { content: "‹ "; } #rNextS:after { content: " ›"; }
+html[dir="rtl"] #rPrevS:before { content: "› "; } html[dir="rtl"] #rNextS:after { content: " ‹"; }
+#reader.night #rNav button { color: #f2c66d; background: rgba(242, 198, 109, 0.1); border-color: rgba(242, 198, 109, 0.5); }
 </style>
 </head>
 <body class="theme-night">
@@ -612,6 +648,20 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
   <div id="searchState"></div>
   <div id="searchList"></div>
 </div></div>
+
+<div id="reader" class="layer hidden">
+  <div id="rBarTop">
+    <button id="rX" class="rbtn" data-h="xbtn" aria-label="إغلاق"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg></button>
+    <div id="rTitle"></div>
+    <button id="rTheme" class="rbtn" data-h="rTheme" aria-label="لون الصفحة"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></button>
+    <button id="rMinus" class="rbtn" data-h="rMinus" aria-label="تصغير الخط">أ<small>−</small></button>
+    <button id="rPlus" class="rbtn" data-h="rPlus" aria-label="تكبير الخط">أ<small>+</small></button>
+  </div>
+  <div id="rPage">
+    <div id="rText"></div>
+    <div id="rNav"><button id="rPrevS" class="hidden"></button><button id="rNextS" class="hidden"></button></div>
+  </div>
+</div>
 
 <div id="surahs" class="layer hidden"><div class="layer-in">
   <button class="xbtn" data-h="xbtn" id="sX" aria-label="إغلاق"><svg viewBox="0 0 20 20" stroke="#f5eedc" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="4" x2="16" y2="16"/><line x1="16" y1="4" x2="4" y2="16"/></svg></button>
@@ -978,6 +1028,7 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
  * Every card plays sound inside the app. Nothing is stored in the package: the sound is
  * streamed when the card is opened, so the TV needs an internet connection.
  *
+ *   read:    surahs shown as text to read, in large type, with no sound and no internet
  *   surahs:  surahs in the reciter chosen in settings, played verse by verse with the verse text on screen
  *   ayat:    single verses [surah, ayah], recited by Mishary Al-Afasy, also with their text
  *   sources: a ready stream or file; "live" marks a continuous radio stream
@@ -1033,7 +1084,10 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
   var CARDS = [
     // "list" cards open the list of their surahs first.
     { id: 'quran',   name: 'القرآن الكريم',    tone: 'mushaf', scene: 'quran',   list: true, surahs: range(1, 114) },
+    // "read" cards show the text to read, without sound; the text and its font are inside the app.
+    { id: 'mushaf',  name: 'قراءة القرآن',     tone: 'read',   read: true, list: true, by: 'للقراءة · بدون إنترنت', surahs: range(1, 114) },
     { id: 'kahf',    name: 'سورة الكهف',       tone: 'green',  scene: 'quran',   friday: true, surahs: [18] },
+    { id: 'kahfread', name: 'قراءة سورة الكهف', tone: 'read',   read: true, friday: true, by: 'للقراءة · بدون إنترنت', surahs: [18] },
     { id: 'baqara',  name: 'سورة البقرة',      tone: 'gold',   scene: 'quran',   surahs: [2] },
     { id: 'sabah',   name: 'أذكار الصباح',     tone: 'orange', scene: 'morning', by: 'بث متواصل', from: 'إذاعة أذكار الصباح',
       sources: [{ u: RADIO + 'athkar_sabah', live: true }].concat(hisn('028')) },
@@ -1188,6 +1242,7 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
                   '<li>أكّد بالضغط على <b>تثبيت</b>.</li></ol>',
     shareGlyph: 'زر المشاركة',
     surah: 'سورة ', ayah: '، الآية ', voice: 'بصوت ',
+    readHint: 'للقراءة · بدون إنترنت', resumeRead: 'متابعة القراءة من ', rNoText: 'تعذّر تحميل نص القرآن',
     ayahN: 'الآية ', ayahOf: ' من ', basmala: 'البسملة', ayaOne: ' آية', ayaFew: ' آيات', resume: 'متابعة التلاوة من ',
     pNoText: 'تعذّر الوصول إلى ملفات الآيات، فتُتلى السورة كاملة دون عرض النص',
     aPrevAyah: 'الآية السابقة', aNextAyah: 'الآية التالية', aPrevSurah: 'السورة السابقة', aNextSurah: 'السورة التالية',
@@ -1259,6 +1314,7 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
                   '<li>Confirm with <b>Install</b>.</li></ol>',
     shareGlyph: 'Share button',
     surah: 'Surah ', ayah: ', verse ', voice: 'Recited by ',
+    readHint: 'For reading · works offline', resumeRead: 'Continue reading from ', rNoText: 'The Quran text could not be loaded',
     ayahN: 'Verse ', ayahOf: ' of ', basmala: 'Basmala', ayaOne: ' verses', ayaFew: ' verses', resume: 'Continue from ',
     pNoText: 'The verse files could not be reached, so the whole surah plays without the text',
     aPrevAyah: 'Previous verse', aNextAyah: 'Next verse', aPrevSurah: 'Previous surah', aNextSurah: 'Next surah',
@@ -1284,7 +1340,7 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
     ok: 'OK', settingsTitle: 'Settings', done: 'Done',
     live: 'Live stream',
     'h:pBack': 'Back 30 seconds', 'h:pPrev': 'Previous', 'h:pToggle': 'Play or pause', 'h:pNextBtn': 'Next', 'h:pFwd': 'Forward 30 seconds',
-    'h:xbtn': 'Close',
+    'h:xbtn': 'Close', 'h:rTheme': 'Page colour', 'h:rMinus': 'Smaller text', 'h:rPlus': 'Larger text',
     adhanLead: 'It is now time for', duaTitle: 'The dua after the adhan',
     searchTitle: 'Find your city', searchPlaceholder: 'City name', geoBtn: 'Use my current location'
   };
@@ -1324,7 +1380,8 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
     tunisia: 'Tunisia', sea: 'Malaysia and Indonesia', isna: 'North America (ISNA)', france: 'France (12°)'
   };
   var EN_CARDS = {
-    quran: { name: 'The Holy Quran' }, kahf: { name: 'Surah Al-Kahf' }, baqara: { name: 'Surah Al-Baqarah' },
+    quran: { name: 'The Holy Quran' }, mushaf: { name: 'Read the Quran', by: 'For reading · works offline' },
+    kahfread: { name: 'Read Surah Al-Kahf', by: 'For reading · works offline' }, kahf: { name: 'Surah Al-Kahf' }, baqara: { name: 'Surah Al-Baqarah' },
     sabah: { name: 'Morning Adhkar', by: 'Live stream', from: 'Morning Adhkar radio' },
     masa: { name: 'Evening Adhkar', by: 'Live stream', from: 'Evening Adhkar radio' },
     ruqya: { name: 'Ruqyah', by: 'Live stream', from: 'Ruqyah radio' },
@@ -1422,7 +1479,7 @@ html[lang="en"] .su .nm { font-family: "TajawalLatin", sans-serif; font-size: 16
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '2.1',
+    lang: lang, t: t, VERSION: '2.2',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -2065,7 +2122,7 @@ window.QuranText=[
   function verses(n) { return num(n) + (LANG !== 'en' && n >= 3 && n <= 10 ? L('ayaFew') : L('ayaOne')); }
   function openList(card, focusSurah) {
     close();
-    var pos = readPos()[card.id], html = '', i;
+    var pos = card.read ? root.Reader.pos(card) : readPos()[card.id], html = '', i;
     ls.open = true; ls.card = card;
     ls.resume = pos && card.surahs.indexOf(pos.s) >= 0 ? pos : null;
     var mark = focusSurah || (ls.resume ? ls.resume.s : 0);
@@ -2076,10 +2133,10 @@ window.QuranText=[
     }
     $('sGrid').innerHTML = html;
     $('sTitle').innerHTML = card.name;
-    $('sBy').innerHTML = L('voice') + cfg.reciter().name;
+    $('sBy').innerHTML = card.read ? L('readHint') : L('voice') + cfg.reciter().name;
     var r = $('sResume');
     if (ls.resume) {
-      r.innerHTML = L('resume') + L('surah') + K.SURAHS[ls.resume.s - 1] + (ls.resume.a > 0 ? L('ayah') + num(ls.resume.a) : '');
+      r.innerHTML = (card.read ? L('resumeRead') : L('resume')) + L('surah') + K.SURAHS[ls.resume.s - 1] + (ls.resume.a > 0 ? L('ayah') + num(ls.resume.a) : '');
       r.className = '';
     } else { r.className = 'hidden'; }
     $('surahs').className = 'layer';
@@ -2093,13 +2150,17 @@ window.QuranText=[
     ls.open = false; ls.card = null;
     $('surahs').className = 'layer hidden';
   }
+  // A surah chosen from the list is read (a "read" card) or recited.
+  function start(card, from) {
+    if (card.read) { root.Reader.open(card, from, true); } else { open(card, from, true); }
+  }
   $('sGrid').addEventListener('click', function (e) {
     var t = e.target;
     while (t && t !== this && !(t.className && String(t.className).indexOf('su') === 0)) { t = t.parentNode; }
     if (!t || t === this || !ls.open) { return; }
-    open(ls.card, { s: parseInt(t.getAttribute('data-s'), 10) || ls.card.surahs[0], a: 0 }, true);
+    start(ls.card, { s: parseInt(t.getAttribute('data-s'), 10) || ls.card.surahs[0], a: 0 });
   });
-  $('sResume').addEventListener('click', function () { if (ls.open && ls.resume) { open(ls.card, { s: ls.resume.s, a: ls.resume.a }, true); } });
+  $('sResume').addEventListener('click', function () { if (ls.open && ls.resume) { start(ls.card, { s: ls.resume.s, a: ls.resume.a }); } });
   $('sX').addEventListener('click', closeList);
 
   $('pClose').addEventListener('click', leave);
@@ -2118,7 +2179,7 @@ window.QuranText=[
   root.Player = {
     init: function (options) { if (options && options.reciter) { cfg.reciter = options.reciter; } },
     open: open, openList: openList, close: function () { close(); closeList(); }, hold: hold, release: release,
-    isOpen: function () { return st.open || ls.open; },
+    isOpen: function () { return st.open || ls.open || !!(root.Reader && root.Reader.isOpen()); },
     chip: function (time, next) { if (st.open) { $('pClock').innerHTML = time; $('pNext').innerHTML = next; } },
     state: function () {
       var tr = st.tracks[st.ti];
@@ -2129,6 +2190,165 @@ window.QuranText=[
                basmala: !!(tr && tr.basmala), queue: st.queue ? st.queue.length : 0, whole: st.triedWhole,
                shown: st.shown, size: $('pAyah').style.fontSize, overflow: st.overflow,
                list: ls.open, resume: ls.resume };
+    }
+  };
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>/*
+ * Reading the Quran on the phone, without sound and without the internet: one surah at a time, in large type.
+ * The text and its font are inside the page. The reader remembers the verse it stopped at, the size of the
+ * type and the page colour (paper by day, dark by night).
+ */
+(function (root) {
+  'use strict';
+
+  var K = root.AppContent, L = root.I18N.t, LANG = root.I18N.lang;
+  function $(id) { return document.getElementById(id); }
+  function num(n) { return '<span class="num">' + n + '</span>'; }
+  // The verse number in Arabic-Indic digits: the Quran font draws it as the mark that ends a verse.
+  function indic(n) {
+    var d = String(n), out = '';
+    for (var i = 0; i < d.length; i++) { out += String.fromCharCode(0x0660 + parseInt(d.charAt(i), 10)); }
+    return out;
+  }
+
+  var SIZES = [26, 30, 34, 38, 44, 50, 58, 66];
+  var KEY = 'prayer-mobile-read-v1';        // { size: index, night: 0|1, pos: { cardId: { s: surah, a: verse } } }
+  var rd = { open: false, card: null, s: 0, fromList: false, size: 3, night: 0, ayah: 0, timer: null };
+
+  function load() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') { o = {}; }
+    if (!o.pos || typeof o.pos !== 'object') { o.pos = {}; }
+    if (!(o.size >= 0 && o.size < SIZES.length)) { o.size = 3; }
+    o.night = o.night ? 1 : 0;
+    return o;
+  }
+  function save(change) {
+    try { var o = load(); change(o); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ }
+  }
+  // Where the reader stopped in a card, or null.
+  function pos(card) {
+    var p = load().pos[card.id];
+    return p && card.surahs.indexOf(p.s) >= 0 ? p : null;
+  }
+
+  function verses(n) { return num(n) + (LANG !== 'en' && n >= 3 && n <= 10 ? L('ayaFew') : L('ayaOne')); }
+  function html(s) {
+    var Q = root.QuranText[s - 1], h = '<div class="rHead"><b>' + L('surah') + K.SURAHS[s - 1] + '</b><i>' + verses(Q.length) + '</i></div>';
+    // The basmala opens every surah except Al-Fatihah (where it is verse 1) and At-Tawbah (which has none).
+    if (s !== 1 && s !== 9) { h += '<div class="rBasm">' + root.QuranText[0][0] + '</div>'; }
+    h += '<div class="rBody">';
+    for (var a = 1; a <= Q.length; a++) {
+      h += '<span class="ay" data-a="' + a + '">' + Q[a - 1] + '<span class="an"> ' + indic(a) + '</span> </span>';
+    }
+    return h + '</div>';
+  }
+  function barBottom() { return $('rBarTop').getBoundingClientRect().bottom; }
+  // The verse the top line belongs to: the last one that starts on that line or above it.
+  function topAyah() {
+    var list = $('rText').querySelectorAll('.ay'), edge = barBottom() + SIZES[rd.size] * 1.3, lo = 0, hi = list.length - 1, at = 0;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (list[mid].getBoundingClientRect().top <= edge) { at = mid; lo = mid + 1; } else { hi = mid - 1; }
+    }
+    return list.length ? at + 1 : 0;
+  }
+  function remember() {
+    if (!rd.open) { return; }
+    rd.ayah = $('reader').scrollTop < 40 ? 0 : topAyah();
+    save(function (o) { o.pos[rd.card.id] = { s: rd.s, a: rd.ayah }; });
+  }
+  function goTo(a) {
+    var layer = $('reader');
+    if (!(a > 1)) { layer.scrollTop = 0; return; }
+    var el = $('rText').querySelector('.ay[data-a="' + a + '"]');
+    if (el) { layer.scrollTop += el.getBoundingClientRect().top - barBottom() - 10; }
+  }
+  function style() {
+    $('rText').style.fontSize = SIZES[rd.size] + 'px';
+    $('reader').className = 'layer' + (rd.night ? ' night' : '');
+    $('rMinus').disabled = rd.size === 0;
+    $('rPlus').disabled = rd.size === SIZES.length - 1;
+  }
+  function show(atAyah) {
+    var i = rd.card.surahs.indexOf(rd.s), n = rd.card.surahs.length;
+    $('rTitle').innerHTML = L('surah') + K.SURAHS[rd.s - 1];
+    $('rText').innerHTML = root.QuranText ? html(rd.s) : '<div class="rBasm">' + L('rNoText') + '</div>';
+    $('rPrevS').className = i > 0 ? '' : 'hidden';
+    $('rNextS').className = i < n - 1 ? '' : 'hidden';
+    if (i > 0) { $('rPrevS').innerHTML = L('surah') + K.SURAHS[rd.card.surahs[i - 1] - 1]; }
+    if (i < n - 1) { $('rNextS').innerHTML = L('surah') + K.SURAHS[rd.card.surahs[i + 1] - 1]; }
+    style();
+    goTo(atAyah);
+    remember();
+    // The Quran font may still be loading the first time, which moves the lines: place the verse again.
+    if (atAyah > 1) { setTimeout(function () { if (rd.open && rd.ayah === atAyah) { goTo(atAyah); } }, 600); }
+  }
+
+  // "from" is { s: surah, a: verse }.
+  function open(card, from, fromList) {
+    root.Player.close();
+    var o = load();
+    rd.open = true; rd.card = card; rd.fromList = !!fromList; rd.size = o.size; rd.night = o.night;
+    rd.s = from && card.surahs.indexOf(from.s) >= 0 ? from.s : card.surahs[0];
+    $('reader').scrollTop = 0;
+    show((from && from.a) || 0);
+  }
+  function close() {
+    if (!rd.open) { return; }
+    remember();
+    rd.open = false;
+    $('reader').className = 'layer hidden';
+    $('rText').innerHTML = '';
+  }
+  function leave() {
+    var card = rd.card, s = rd.s, back = rd.fromList && card && card.list;
+    close();
+    if (back) { root.Player.openList(card, s); }
+  }
+  function surah(dir) {
+    var i = rd.card.surahs.indexOf(rd.s) + dir;
+    if (i < 0 || i >= rd.card.surahs.length) { return; }
+    rd.s = rd.card.surahs[i];
+    show(0);
+  }
+  function resize(dir) {
+    var a = topAyah(), top = $('reader').scrollTop < 40;
+    rd.size = Math.max(0, Math.min(SIZES.length - 1, rd.size + dir));
+    save(function (o) { o.size = rd.size; });
+    style();
+    goTo(top ? 0 : a);
+  }
+
+  $('reader').addEventListener('scroll', function () {
+    if (!rd.open || rd.timer) { return; }
+    rd.timer = setTimeout(function () { rd.timer = null; remember(); }, 400);
+  });
+  $('rX').addEventListener('click', leave);
+  $('rMinus').addEventListener('click', function () { resize(-1); });
+  $('rPlus').addEventListener('click', function () { resize(1); });
+  $('rTheme').addEventListener('click', function () {
+    rd.night = rd.night ? 0 : 1;
+    save(function (o) { o.night = rd.night; });
+    style();
+  });
+  $('rPrevS').addEventListener('click', function () { surah(-1); });
+  $('rNextS').addEventListener('click', function () { surah(1); });
+
+  root.Reader = {
+    open: open, close: close, pos: pos,
+    isOpen: function () { return rd.open; },
+    // A card that opens straight into its surah continues where the reader stopped, unless that was its end.
+    start: function (card) {
+      var p = pos(card);
+      if (p && p.a >= K.AYAH_COUNT[p.s - 1] - 2) { p = null; }
+      open(card, p || { s: card.surahs[0], a: 0 }, false);
+    },
+    state: function () {
+      return { open: rd.open, card: rd.card ? rd.card.id : null, surah: rd.s, size: SIZES[rd.size], night: rd.night,
+               ayah: rd.ayah, fromList: rd.fromList };
     }
   };
 })(typeof window !== 'undefined' ? window : this);
@@ -2433,6 +2653,7 @@ window.QuranText=[
 
   var cardList = [];
   function cardBy(c) {
+    if (c.read) { return c.by || ''; }
     if (c.surahs) { return reciter().name; }
     if (c.ayat) { return K.AYAH_RECITER; }
     return c.by || '';
@@ -2458,7 +2679,7 @@ window.QuranText=[
     var c = cardList[parseInt(el.getAttribute('data-i'), 10)];
     if (!c) { return; }
     $('toast').className = 'hidden';
-    if (c.list) { P.openList(c); } else { P.open(c); }
+    if (c.list) { P.openList(c); } else if (c.read) { window.Reader.start(c); } else { P.open(c); }
   });
 
   /* ---------- Weather (Open-Meteo) and the weather supplication ---------- */
