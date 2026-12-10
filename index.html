@@ -475,6 +475,17 @@ html[lang="en"] .rHead b { font-family: "TajawalLatin", sans-serif; font-size: 2
 #rPrevS:before { content: "‹ "; } #rNextS:after { content: " ›"; }
 html[dir="rtl"] #rPrevS:before { content: "› "; } html[dir="rtl"] #rNextS:after { content: " ‹"; }
 #reader.night #rNav button { color: #f2c66d; background: rgba(242, 198, 109, 0.1); border-color: rgba(242, 198, 109, 0.5); }
+
+/* ===== Version 2.3: a notice when the chosen city does not match where the phone is ===== */
+#placeNote { margin: 0 0 14px 0; padding: 13px 14px 12px 14px; border-radius: 16px; background: rgba(242, 198, 109, 0.12); border: 1.5px solid rgba(242, 198, 109, 0.7); }
+#placeNote.hidden { display: none; }
+#placeMsg { margin: 0; font-size: 15px; line-height: 1.7; color: #f5eedc; }
+#placeMsg b { color: #f2c66d; }
+#placeBtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#placeBtns button { flex: 1 1 auto; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14.5px; color: #f5eedc; background: rgba(245, 238, 220, 0.1); border: 1.5px solid rgba(245, 238, 220, 0.25); }
+#placeBtns #placeGeo { color: #1b1204; background: linear-gradient(180deg, #f8d98f, #eab84f); border-color: transparent; }
+#placeState { margin: 8px 0 0 0; font-size: 13.5px; line-height: 1.6; color: #d9d2c0; }
+#placeState:empty { display: none; }
 </style>
 </head>
 <body class="theme-night">
@@ -505,6 +516,11 @@ html[dir="rtl"] #rPrevS:before { content: "› "; } html[dir="rtl"] #rNextS:afte
   </section>
 
   <section id="ground">
+    <div id="placeNote" class="hidden">
+      <p id="placeMsg"></p>
+      <div id="placeBtns"><button id="placeGeo"></button><button id="placePick"></button><button id="placeKeep"></button></div>
+      <p id="placeState"></p>
+    </div>
     <div id="row"></div>
     <div id="week"><div id="weekHead"><b data-t="weekTitle">صلواتي هذا الأسبوع</b><span id="weekSum"></span></div><div id="weekGrid"></div></div>
     <button id="gate" class="hidden" data-t="gate">اضغط هنا لتفعيل صوت الأذان</button>
@@ -1213,6 +1229,10 @@ html[dir="rtl"] #rPrevS:before { content: "› "; } html[dir="rtl"] #rNextS:afte
     rowBg: 'الأذان والشاشة مطفأة', nextAdhan: 'الأذان القادم: ',
     fromSearch: 'من البحث',
     myLocation: 'موقعي الحالي',
+    noteAuto1: 'ضُبطت المدينة على ', noteAuto2: ' حسب توقيت هاتفك. لأوقات أدق استخدم موقعك أو اختر مدينتك.',
+    noteAsk1: 'يبدو أن هاتفك ليس على توقيت ', noteAsk2: '. حدّد مكانك لتكون أوقات الصلاة صحيحة.',
+    noteDiff1: 'توقيت هاتفك يختلف عن توقيت ', noteDiff2: '. هل أنت في مكان آخر؟',
+    btnGeo: 'استخدم موقعي', btnPick: 'اختيار مدينة', btnKeep: 'إبقاء ', btnOk: 'حسناً', placeMoved: 'تم تحديث موقعك الحالي',
     searchHint: 'اكتب حرفين على الأقل من اسم المدينة، بالعربية أو الإنجليزية.',
     searching: 'جارٍ البحث…',
     searchNone: 'لا توجد نتائج بهذا الاسم. جرّب كتابة أخرى أو الاسم بالإنجليزية.',
@@ -1285,6 +1305,10 @@ html[dir="rtl"] #rPrevS:before { content: "› "; } html[dir="rtl"] #rNextS:afte
     rowBg: 'Adhan with the screen off', nextAdhan: 'Next adhan: ',
     fromSearch: 'From search',
     myLocation: 'My location',
+    noteAuto1: 'The city was set to ', noteAuto2: ' from your phone\'s time zone. For more exact times, use your location or choose your city.',
+    noteAsk1: 'Your phone does not seem to be on the time of ', noteAsk2: '. Set your place so the prayer times are right.',
+    noteDiff1: 'Your phone\'s time differs from the time in ', noteDiff2: '. Are you somewhere else?',
+    btnGeo: 'Use my location', btnPick: 'Choose a city', btnKeep: 'Keep ', btnOk: 'OK', placeMoved: 'Your location was updated',
     searchHint: 'Type at least two letters of the city name, in English or Arabic.',
     searching: 'Searching…',
     searchNone: 'No city found with that name. Try another spelling.',
@@ -1479,7 +1503,7 @@ html[dir="rtl"] #rPrevS:before { content: "› "; } html[dir="rtl"] #rNextS:afte
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '2.2',
+    lang: lang, t: t, VERSION: '2.3',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -2370,14 +2394,16 @@ window.QuranText=[
   function defaults() {
     return { country: 0, city: 0, method: 'auto', asr: 1, sound: 1, h24: 1, hijri: 0, awake: 1,
              photo: 1, weather: 1, remind: 1, reciter: 0, place: null, bg: 1,
+             picked: 0, tzAsk: '',   // picked: the user chose the place; tzAsk: the phone zone they said to ignore
              adj: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
              mute: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 } };
   }
   function loadSettings() {
-    var s = defaults(), k;
+    var s = defaults(), k, had = null;
     try {
       var o = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
       if (o) {
+        had = o;
         for (k in s) { if (s.hasOwnProperty(k) && o.hasOwnProperty(k) && k !== 'adj' && k !== 'mute') { s[k] = o[k]; } }
         if (o.mute) { for (k in s.mute) { if (s.mute.hasOwnProperty(k)) { s.mute[k] = o.mute[k] ? 1 : 0; } } }
         if (o.adj) { for (k in s.adj) { if (s.adj.hasOwnProperty(k) && typeof o.adj[k] === 'number') { s.adj[k] = o.adj[k]; } } }
@@ -2389,8 +2415,14 @@ window.QuranText=[
     if (s.sound !== 0 && s.sound !== 2) { s.sound = 1; }
     if (!K.RECITERS[s.reciter]) { s.reciter = 0; }
     var pl = s.place;
-    if (!pl || typeof pl.lat !== 'number' || typeof pl.lng !== 'number' || typeof pl.off !== 'number' ||
+    if (!pl || typeof pl.lat !== 'number' || typeof pl.lng !== 'number' ||
         Math.abs(pl.lat) > 90 || Math.abs(pl.lng) > 180) { s.place = null; }
+    else if (typeof pl.off !== 'number' || !isFinite(pl.off)) { pl.off = Math.max(-12, Math.min(14, Math.round(pl.lng / 15))); }
+    // Settings saved before version 2.3 do not say whether the place was chosen: anything but the
+    // starting city (Amman) was.
+    if (!had || !had.hasOwnProperty('picked')) { s.picked = (s.place || s.country !== 0 || s.city !== 0) ? 1 : 0; }
+    s.picked = s.picked ? 1 : 0;
+    if (typeof s.tzAsk !== 'string') { s.tzAsk = ''; }
     return s;
   }
   function saveSettings() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
@@ -3053,14 +3085,14 @@ window.QuranText=[
         return o;
       },
       get: function () { return S.place ? 'x' : S.country; },
-      set: function (v) { if (v === 'x') { return; } S.place = null; S.country = parseInt(v, 10) || 0; S.city = 0; } },
+      set: function (v) { if (v === 'x') { return; } S.place = null; S.country = parseInt(v, 10) || 0; S.city = 0; S.picked = 1; S.tzAsk = tzKey(); } },
     { type: 'select', label: L('rowCity'),
       options: function () {
         if (S.place) { return [{ v: 'x', t: S.place.geo ? L('myLocation') : esc(S.place.name) }]; }
         return list(country().cities, function (c, i) { return { v: i, t: c[0] }; });
       },
       get: function () { return S.place ? 'x' : S.city; },
-      set: function (v) { if (v === 'x') { return; } S.city = parseInt(v, 10) || 0; } },
+      set: function (v) { if (v === 'x') { return; } S.city = parseInt(v, 10) || 0; S.picked = 1; S.tzAsk = tzKey(); } },
     { type: 'select', label: L('rowMethod'),
       options: function () {
         return [{ v: 'auto', t: L('auto') + C.METHODS[city().method].name }].concat(
@@ -3143,6 +3175,7 @@ window.QuranText=[
     if (!r) { return; }
     r.set(el.value);
     applyChange(r);
+    checkPlace();
   });
   $('rows').addEventListener('click', function (e) {
     var el = e.target;
@@ -3316,10 +3349,17 @@ window.QuranText=[
     var d = new Date();
     return C.zoneOffset({ off: base, rule: 'intl', tz: tz }, d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
   }
-  function setPlace(p) {
+  // "auto" marks a place the app set by itself; anything else is the user's own choice.
+  function setPlace(p, auto) {
+    if (typeof p.off !== 'number' || !isFinite(p.off)) { p.off = Math.max(-12, Math.min(14, Math.round(p.lng / 15))); }
     S.place = p;
+    if (!auto) {
+      S.picked = 1; S.tzAsk = tzKey();      // chosen knowingly while the phone is on this zone
+      try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist(); } } catch (e) { /* ignore */ }
+    }
     saveSettings(); invalidate(); tick(); loadWeather();
     if (settingsOpen) { renderRows(); }
+    if (!auto) { checkPlace(); }
   }
   function searchState(text) { $('searchState').innerHTML = text; }
   function runSearch(q) {
@@ -3362,19 +3402,125 @@ window.QuranText=[
     closeSearch();
     toast(L('placeSet') + esc(r.name), 3000);
   });
-  $('searchGeo').addEventListener('click', function () {
-    if (!navigator.geolocation) { searchState(L('geoNone')); return; }
-    searchState(L('geoAsking'));
+  function deviceTz() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
+  }
+  // Asks the phone where it is and makes that the place. "state" shows progress text.
+  function useMyLocation(state, done) {
+    if (!navigator.geolocation) { state(L('geoNone')); return; }
+    state(L('geoAsking'));
     navigator.geolocation.getCurrentPosition(function (pos) {
-      var tz = '';
-      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* the phone's own offset is used */ }
+      var tz = deviceTz();
       var lat = Math.round(pos.coords.latitude * 10000) / 10000, lng = Math.round(pos.coords.longitude * 10000) / 10000;
       setPlace({ geo: 1, name: '', country: '', admin: '', cc: '', lat: lat, lng: lng, tz: tz,
                  off: tz ? todayOffset(tz, lng) : -new Date().getTimezoneOffset() / 60, lang: LANG });
-      closeSearch();
+      state('');
+      if (done) { done(); }
       toast(L('placeSet') + L('myLocation'), 3000);
-    }, function () { searchState(L('geoDenied')); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    }, function () { state(L('geoDenied')); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+  }
+  $('searchGeo').addEventListener('click', function () { useMyLocation(searchState, closeSearch); });
+
+  /* ---------- Is the chosen city where the phone is? ----------
+   * The page starts on Amman, and every browser keeps its own settings (Safari, Chrome, the app on the
+   * home screen and the window inside WhatsApp do not share them), so a phone elsewhere could show Amman.
+   *   - Until the user has chosen a place, the city follows the phone's time zone, and a notice says so.
+   *   - After that, a notice only asks when the phone's clock and the city's clock differ.
+   * The phone's exact position is never requested unless the user presses "use my location". */
+
+  var placeBusy = false, noteMode = '';
+  function offNow(zone) {
+    var d = new Date();
+    return C.zoneOffset(zone, d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  }
+  function tzKey() { return deviceTz() || ('utc' + (-new Date().getTimezoneOffset())); }
+  function hideNote() { noteMode = ''; $('placeNote').className = 'hidden'; }
+  function showNote(mode) {
+    var name = '<b>' + city().name + '</b>';
+    noteMode = mode;
+    $('placeMsg').innerHTML = mode === 'auto' ? L('noteAuto1') + name + L('noteAuto2')
+                            : mode === 'ask' ? L('noteAsk1') + name + L('noteAsk2')
+                            : L('noteDiff1') + name + L('noteDiff2');
+    $('placeGeo').innerHTML = L('btnGeo');
+    $('placePick').innerHTML = L('btnPick');
+    $('placeKeep').innerHTML = mode === 'auto' ? L('btnOk') : L('btnKeep') + city().name;
+    $('placeState').innerHTML = '';
+    $('placeNote').className = '';
+  }
+  // The city a time zone is named after, looked up by name; it needs the internet.
+  function autoPlace(tz) {
+    placeBusy = true;
+    var name = tz.split('/').pop().replace(/_/g, ' ');
+    getJson('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=10&language=' + LANG + '&format=json',
+      function (err, data) {
+        placeBusy = false;
+        if (S.picked) { return; }                       // the user chose a place meanwhile
+        var list = (data && data.results) || [], pick = null, i, r;
+        var phone = -new Date().getTimezoneOffset() / 60;
+        for (i = 0; i < list.length && !pick; i++) {
+          r = list[i];
+          if (typeof r.latitude === 'number' && typeof r.longitude === 'number' && r.name && r.timezone === tz) { pick = r; }
+        }
+        // Phones sometimes report an older name for the same zone: accept a result on the phone's clock.
+        for (i = 0; i < list.length && !pick; i++) {
+          r = list[i];
+          if (typeof r.latitude === 'number' && typeof r.longitude === 'number' && r.name && r.timezone &&
+              Math.abs(todayOffset(r.timezone, r.longitude) - phone) < 0.01) { pick = r; }
+        }
+        if (err || !pick) { showNote('ask'); return; }
+        setPlace({ id: pick.id, name: pick.name, country: pick.country || '', admin: pick.admin1 || '', cc: pick.country_code || '',
+                   lat: pick.latitude, lng: pick.longitude, tz: pick.timezone, off: todayOffset(pick.timezone, pick.longitude),
+                   lang: LANG, auto: 1, autoTz: tz }, true);
+        showNote('auto');
+      });
+  }
+  function checkPlace() {
+    if (placeBusy) { return; }
+    var tz = deviceTz();
+    var differs = Math.abs(offNow(city().zone) * 60 + new Date().getTimezoneOffset()) > 1;     // in minutes
+    if (!S.picked) {
+      if (S.place && S.place.auto && (!tz || S.place.autoTz === tz)) { showNote('auto'); return; }
+      if (tz && tz !== 'Asia/Amman' && tz.indexOf('/') > 0 && tz.indexOf('Etc/') !== 0) { autoPlace(tz); return; }
+      if (differs) { showNote('ask'); } else { hideNote(); }
+      return;
+    }
+    if (differs && S.tzAsk !== tzKey()) { showNote('mismatch'); } else { hideNote(); }
+  }
+  $('placeGeo').addEventListener('click', function () {
+    useMyLocation(function (text) { $('placeState').innerHTML = text; }, null);
   });
+  $('placePick').addEventListener('click', openSearch);
+  $('placeKeep').addEventListener('click', function () {
+    S.picked = 1; S.tzAsk = tzKey();
+    if (S.place && S.place.auto) { delete S.place.auto; delete S.place.autoTz; }
+    saveSettings();
+    hideNote();
+  });
+  // "My location" follows the phone when the browser already has permission; it never asks by itself.
+  function km(la1, lo1, la2, lo2) {
+    var r = Math.PI / 180, a = Math.sin((la2 - la1) * r / 2), b = Math.sin((lo2 - lo1) * r / 2);
+    return 12742 * Math.asin(Math.sqrt(a * a + Math.cos(la1 * r) * Math.cos(la2 * r) * b * b));
+  }
+  function refreshGeo() {
+    if (!S.place || !S.place.geo || !navigator.geolocation || !navigator.permissions || !navigator.permissions.query) { return; }
+    try {
+      navigator.permissions.query({ name: 'geolocation' }).then(function (res) {
+        if (!res || res.state !== 'granted') { return; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          if (!S.place || !S.place.geo) { return; }
+          var lat = Math.round(pos.coords.latitude * 10000) / 10000, lng = Math.round(pos.coords.longitude * 10000) / 10000;
+          if (km(S.place.lat, S.place.lng, lat, lng) < 20) { return; }
+          var tz = deviceTz();
+          setPlace({ geo: 1, name: '', country: '', admin: '', cc: '', lat: lat, lng: lng, tz: tz,
+                     off: tz ? todayOffset(tz, lng) : -new Date().getTimezoneOffset() / 60, lang: LANG });
+          toast(L('placeMoved'), 4000);
+        }, function () { /* keep the saved position */ }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+      })['catch'](function () { /* ignore */ });
+    } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkPlace(); refreshGeo(); } });
+  setTimeout(function () { checkPlace(); refreshGeo(); }, 300);
+
   function openSearch() {
     searchOpen = true;
     $('searchInput').value = ''; $('searchList').innerHTML = ''; searchResults = [];
@@ -3421,7 +3567,7 @@ window.QuranText=[
     announce: announce, showDua: showDua, closeAdhan: closeAdhan, remind: remind, settings: S, tick: tick,
     adhanSrc: function () { return adhanEl.paused ? '' : String(adhanEl.src).slice(0, 40); },
     phase: function () { return adhanPhase; }, unlocked: function () { return unlocked; },
-    setPlace: setPlace, city: city, methodKey: methodKey, toast: toast, bgPlan: bgPlan, bgStart: bgStart,
+    setPlace: setPlace, city: city, methodKey: methodKey, toast: toast, bgPlan: bgPlan, bgStart: bgStart, checkPlace: checkPlace,
     clock: cityClock, addDays: addDays,
     dayTimes: function (y, m, d) { return { t: dayInfo(y, m, d).t, off: C.zoneOffset(city().zone, y, m, d) }; }
   };
