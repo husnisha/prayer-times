@@ -684,6 +684,15 @@ html[lang="en"] #rMark { direction: ltr; }
 #readMark .tx span .num { display: inline; }
 #readMark i { flex: 0 0 auto; font-style: normal; font-size: 24px; line-height: 1; color: #f2c66d; }
 html[lang="en"] #readMark i { transform: scaleX(-1); }
+
+/* ===== Version 3.6: settings switches that show their state plainly ===== */
+.srow .tg { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 4px 0; background: none; border: 0; }
+.srow .tgT { font-weight: 700; font-size: 14.5px; color: #8d9bb5; white-space: nowrap; }
+.srow .tgS { position: relative; flex: 0 0 auto; width: 54px; height: 32px; border-radius: 16px; background: #2a3550; border: 1px solid rgba(245, 238, 220, 0.25); direction: ltr; transition: background 0.2s; }
+.srow .tgS i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: #c3cbdb; transition: transform 0.2s, background 0.2s; }
+.srow .tg.on .tgT { color: #5fd68b; }
+.srow .tg.on .tgS { background: #2fa85f; border-color: #2fa85f; }
+.srow .tg.on .tgS i { transform: translateX(22px); background: #ffffff; }
 </style>
 </head>
 <body class="theme-night">
@@ -1507,7 +1516,7 @@ html[lang="en"] #readMark i { transform: scaleX(-1); }
     adhanCity: 'حسب التوقيت المحلي لمدينة ',
     adhanHere: 'حسب التوقيت المحلي لموقعك',
     close: 'إغلاق', tapAdhan: 'اضغط لسماع الأذان',
-    on: 'تشغيل', off: 'إيقاف', adjust: 'تعديل ', minute: ' دقيقة', day: ' يوم',
+    on: 'مفعّل', off: 'متوقف', adjust: 'تعديل ', minute: ' دقيقة', day: ' يوم',
     less: 'إنقاص', more: 'زيادة',
     rowLang: 'اللغة', langOther: 'English',
     rowSearch: 'أي مدينة في العالم', searchBtn: 'بحث',
@@ -1823,7 +1832,7 @@ html[lang="en"] #readMark i { transform: scaleX(-1); }
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '3.5',
+    lang: lang, t: t, VERSION: '3.6',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -3688,11 +3697,11 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     { type: 'select', label: L('rowReciter'),
       options: function () { return list(K.RECITERS, function (r, i) { return { v: i, t: r.name }; }); },
       get: function () { return S.reciter; }, set: function (v) { S.reciter = parseInt(v, 10) || 0; } },
-    { type: 'pill', label: L('rowWeather'),
+    { type: 'pill', toggle: true, label: L('rowWeather'),
       text: function () { return onOffText(S.weather); }, on: function () { return S.weather; },
       act: function () { S.weather = S.weather ? 0 : 1; } },
-    { type: 'pill', label: L('rowRemind'),
-      text: function () { return S.remind ? L('every45') : L('off'); }, on: function () { return S.remind; },
+    { type: 'pill', toggle: true, label: L('rowRemind'),
+      text: function () { return S.remind ? L('on') + ' · ' + L('every45') : L('off'); }, on: function () { return S.remind; },
       act: function () { S.remind = S.remind ? 0 : 1; } },
     { type: 'pill', label: L('rowClock'),
       text: function () { return S.h24 ? L('h24') : L('h12'); },
@@ -3701,10 +3710,10 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
       text: function () { return '<span class="num">' + signed(S.hijri) + '</span>' + L('day'); },
       step: function (dir) { S.hijri = Math.max(-2, Math.min(2, S.hijri + dir)); } },
     adjRow('fajr'), adjRow('dhuhr'), adjRow('asr'), adjRow('maghrib'), adjRow('isha'),
-    { type: 'pill', label: L('rowBg'),
+    { type: 'pill', toggle: true, label: L('rowBg'),
       text: function () { return onOffText(S.bg); }, on: function () { return S.bg; },
       act: function () { S.bg = S.bg ? 0 : 1; } },
-    { type: 'pill', label: L('rowAwake'),
+    { type: 'pill', toggle: true, label: L('rowAwake'),
       text: function () { return onOffText(S.awake); }, on: function () { return S.awake; },
       act: function () { S.awake = S.awake ? 0 : 1; wake(); } },
     { type: 'pill', label: L('rowAbout'), keep: true,
@@ -3724,6 +3733,11 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
           ctl += '<option value="' + opts[j].v + '"' + (opts[j].dis ? ' disabled' : (String(opts[j].v) === cur ? ' selected' : '')) + '>' + opts[j].t + '</option>';
         }
         ctl += '</select>';
+      } else if (r.type === 'pill' && r.toggle) {
+        // A real switch, with its state in words beside it, so "on" cannot be read as a button to press.
+        var isOn = !!r.on();
+        ctl = '<button class="tg' + (isOn ? ' on' : '') + '" role="switch" aria-checked="' + (isOn ? 'true' : 'false') + '" aria-label="' + r.label + '" data-i="' + i + '" data-act="1">' +
+              '<span class="tgT">' + r.text() + '</span><span class="tgS"><i></i></span></button>';
       } else if (r.type === 'pill') {
         ctl = '<button class="pill' + (r.on && r.on() ? ' on' : '') + '" data-i="' + i + '" data-act="1">' + r.text() + '</button>';
       } else {
