@@ -1835,7 +1835,7 @@ html[lang="en"] #readMark i { transform: scaleX(-1); }
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '3.8',
+    lang: lang, t: t, VERSION: '3.9',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -4386,7 +4386,7 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     phase: function () { return adhanPhase; }, unlocked: function () { return unlocked; },
     setPlace: setPlace, city: city, methodKey: methodKey, toast: toast, bgPlan: bgPlan, bgStart: bgStart, checkPlace: checkPlace,
     clock: cityClock, addDays: addDays, plainTime: plainTime, today: function () { return cache.today; },
-    dayTimes: function (y, m, d) { return { t: dayInfo(y, m, d).t, off: C.zoneOffset(city().zone, y, m, d) }; }
+    dayTimes: function (y, m, d) { var i = dayInfo(y, m, d); return { t: i.t, hijri: i.hijri, off: C.zoneOffset(city().zone, y, m, d) }; }
   };
 })();
 </script>
@@ -6573,8 +6573,9 @@ window.WorshipData = {"A":{"morning":[["أَعُوذُ بِاللَّهِ مِن
 </script>
 <script>/*
  * Extras for the iPhone app (the same page wrapped with Capacitor): adhan notifications that arrive
- * while the app is closed, with the opening of the adhan as their sound, haptic taps and the system
- * share sheet. In a browser this file does nothing.
+ * while the app is closed, with the opening of the adhan as their sound, reminders for adhkar and Friday,
+ * the data the Home Screen widgets show, the shortcuts on the app icon, haptic taps and the system share
+ * sheet. In a browser this file does nothing.
  */
 (function (root) {
   'use strict';
@@ -6605,34 +6606,120 @@ window.WorshipData = {"A":{"morning":[["أَعُوذُ بِاللَّهِ مِن
     } catch (e) { /* the page falls back to its own link sheet */ }
   }
 
-  // iOS keeps at most 64 pending notifications per app: twelve days of five prayers stays under that.
+  // iOS keeps at most 64 pending notifications per app. The nearest sixty are kept: about eight days of
+  // adhans and reminders, renewed every time the app is opened.
   var KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], DAYS = 12, lastSig = '', busy = false, due = {};
+  var NOTES = EN ? {
+    morning: ['Morning adhkar', 'Time for the morning adhkar.'],
+    evening: ['Evening adhkar', 'Time for the evening adhkar.'],
+    kahf: ['Friday', 'Remember to read Surah Al-Kahf and to send many blessings on the Prophet \uFDFA.'],
+    hour: ['The last hour of Friday', 'An hour in which supplication is hoped to be answered: make dua.']
+  } : {
+    morning: ['أذكار الصباح', 'حان وقت أذكار الصباح.'],
+    evening: ['أذكار المساء', 'حان وقت أذكار المساء.'],
+    kahf: ['يوم الجمعة', 'لا تنسَ قراءة سورة الكهف والإكثار من الصلاة على النبي \uFDFA.'],
+    hour: ['آخر ساعة من يوم الجمعة', 'ساعة يُرجى فيها إجابة الدعاء، فأكثر من الدعاء.']
+  };
   function plain(html) { return String(html).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'); }
   function signature() {
     var s = App.settings, c = App.city();
-    return [c.lat, c.lng, App.methodKey(), s.asr, s.sound, JSON.stringify(s.adj), JSON.stringify(s.mute), I.lang, new Date().toDateString()].join('|');
+    return [c.lat, c.lng, App.methodKey(), s.asr, s.sound, s.remind, s.h24, s.hijri, JSON.stringify(s.adj), JSON.stringify(s.mute), I.lang, new Date().toDateString()].join('|');
   }
   function plan() {
-    var out = [], now = Date.now(), today = App.clock(), name = plain(App.city().name);
+    var out = [], now = Date.now(), today = App.clock(), name = plain(App.city().name), S = App.settings;
+    function add(id, at, title, body, sound) {
+      if (at < now + 8000) { return; }
+      var n = { id: id, title: title, body: body, schedule: { at: new Date(at), allowWhileIdle: true } };
+      if (sound) { n.sound = sound; }
+      out.push(n);
+    }
     for (var i = 0; i < DAYS; i++) {
       var day = App.addDays(today.y, today.m, today.d, i), info = App.dayTimes(day.y, day.m, day.d);
+      // Minutes after the city's midnight, turned into an absolute moment.
+      var midnight = Date.UTC(day.y, day.m - 1, day.d) - info.off * 3600000;
       for (var k = 0; k < KEYS.length; k++) {
-        // Minutes after the city's midnight, turned into an absolute moment.
-        var at = Date.UTC(day.y, day.m - 1, day.d) + (info.t[KEYS[k]] - info.off * 60) * 60000;
-        if (at < now + 8000 || (App.settings.mute && App.settings.mute[KEYS[k]])) { continue; }
+        if (!S.sound || (S.mute && S.mute[KEYS[k]])) { continue; }      // "Silent" means no adhan at all
         var prayer = D.PRAYERS[KEYS[k]];
-        out.push({
-          id: (i + 1) * 10 + k,
-          title: EN ? prayer + ' adhan' : 'أذان ' + prayer,
-          body: EN ? 'It is now time for ' + prayer + ' in ' + name : 'حان الآن موعد أذان ' + prayer + ' حسب توقيت ' + name,
-          // The first half minute of the adhan, shipped in the app bundle: iOS plays at most 30 seconds.
-          sound: KEYS[k] === 'fajr' ? 'adhan-fajr.wav' : 'adhan.wav',
-          schedule: { at: new Date(at), allowWhileIdle: true }
-        });
+        // The first half minute of the adhan, shipped in the app bundle: iOS plays at most 30 seconds.
+        add((i + 1) * 10 + k, midnight + info.t[KEYS[k]] * 60000,
+            EN ? prayer + ' adhan' : 'أذان ' + prayer,
+            EN ? 'It is now time for ' + prayer + ' in ' + name : 'حان الآن موعد أذان ' + prayer + ' حسب توقيت ' + name,
+            KEYS[k] === 'fajr' ? 'adhan-fajr.wav' : 'adhan.wav');
+      }
+      if (S.remind) {
+        add(1000 + i * 10, midnight + (info.t.fajr + 30) * 60000, NOTES.morning[0], NOTES.morning[1]);
+        add(1001 + i * 10, midnight + (info.t.asr + 30) * 60000, NOTES.evening[0], NOTES.evening[1]);
+        if (new Date(Date.UTC(day.y, day.m - 1, day.d)).getUTCDay() === 5) {
+          add(1002 + i * 10, midnight + 510 * 60000, NOTES.kahf[0], NOTES.kahf[1]);
+          add(1003 + i * 10, midnight + (info.t.maghrib - 60) * 60000, NOTES.hour[0], NOTES.hour[1]);
+        }
       }
     }
+    out.sort(function (a, b) { return a.schedule.at - b.schedule.at; });
     return out.slice(0, 60);
   }
+
+  /* ---------- Home Screen and Lock Screen widgets ----------
+   * The widgets cannot run this page, so the app hands them thirty days of times, already worked out
+   * and already written the way the app shows them. They are saved in the storage the app shares
+   * with its widgets. */
+  var ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'], lastWidget = '', widgetWarned = false;
+  function widgetData() {
+    var today = App.clock(), days = [], names = [];
+    for (var n = 0; n < ORDER.length; n++) { names.push(D.PRAYERS[ORDER[n]]); }
+    for (var i = 0; i < 30; i++) {
+      var day = App.addDays(today.y, today.m, today.d, i), info = App.dayTimes(day.y, day.m, day.d);
+      var midnight = Date.UTC(day.y, day.m - 1, day.d) - info.off * 3600000, t = [], s = [];
+      for (var k = 0; k < ORDER.length; k++) {
+        t.push(Math.round((midnight + info.t[ORDER[k]] * 60000) / 1000));
+        s.push(App.plainTime(info.t[ORDER[k]]));
+      }
+      days.push({ h: info.hijri.d + ' ' + D.MONTHS_HIJRI[info.hijri.m - 1] + ' ' + info.hijri.y + plain((I.t && I.t.ah) || ''), t: t, s: s });
+    }
+    return {
+      v: 1, lang: I.lang, city: plain(App.city().name), names: names, days: days,
+      labels: EN ? { next: 'Next prayer', today: 'Prayer times', open: 'Open Awwab to refresh the times', app: 'Awwab' }
+                 : { next: 'الصلاة القادمة', today: 'مواقيت الصلاة', open: 'افتح أوّاب لتحديث الأوقات', app: 'أوّاب' }
+    };
+  }
+  function syncWidget(force) {
+    var sig = signature();
+    if (!force && sig === lastWidget) { return; }
+    lastWidget = sig;
+    var json;
+    try { json = JSON.stringify(widgetData()); } catch (e) { return; }
+    call('AwwabBridge', 'saveWidgetData', { json: json }).then(function (r) {
+      // The storage shared with the widgets is granted when the app is signed; without it they stay empty.
+      root.NativeWidgetSaved = !!(r && r.saved);
+      if (r && r.saved === false && !widgetWarned) {
+        widgetWarned = true;
+        App.toast(EN ? 'Widgets cannot read the times in this copy of the app.' : 'الأدوات المصغّرة لا تستطيع قراءة الأوقات في هذه النسخة من التطبيق.', 9000);
+      }
+    }, function () { lastWidget = ''; });
+  }
+
+  /* ---------- Shortcuts on the app icon and taps on a widget ---------- */
+  function act(name) {
+    try {
+      if (name === 'qibla') { root.Tools.openQibla(); }
+      else if (name === 'adhkar') { root.Worship.openAdhkar(); }
+      else if (name === 'tasbih') { root.Tools.openTasbih(); }
+      else if (name === 'settings') { root.document.getElementById('gear').click(); }
+      else if (name === 'quran') {
+        var cards = root.AppContent.CARDS;
+        for (var i = 0; i < cards.length; i++) { if (cards[i].id === 'mushaf') { root.Player.openList(cards[i]); break; } }
+      }
+    } catch (e) { /* the screen is simply not opened */ }
+  }
+  function takeAction() {
+    call('AwwabBridge', 'takeLaunchAction').then(function (r) { if (r && r.name) { act(r.name); } }, function () { /* no bridge */ });
+  }
+  try {
+    var bridge = Cap.Plugins && Cap.Plugins.AwwabBridge;
+    if (bridge && typeof bridge.addListener === 'function') { bridge.addListener('action', takeAction); }
+  } catch (e) { /* older builds have no bridge */ }
+  setTimeout(takeAction, 900);
+
   function sync(force) {
     var sig = signature();
     if (busy || (!force && sig === lastSig)) { return; }
@@ -6646,16 +6733,16 @@ window.WorshipData = {"A":{"morning":[["أَعُوذُ بِاللَّهِ مِن
         return ids.length ? call('LocalNotifications', 'cancel', { notifications: ids }) : null;
       })
       .then(function () {
-        // "Silent" in the settings means no adhan at all, so nothing is scheduled.
-        var items = App.settings.sound ? plan() : [];
+        var items = plan();
         due = {};
-        for (var i = 0; i < items.length; i++) { due[items[i].id] = items[i].schedule.at.getTime(); }
+        // Only adhans are withdrawn while the app is on screen; reminders have ids from 1000.
+        for (var i = 0; i < items.length; i++) { if (items[i].id < 1000) { due[items[i].id] = items[i].schedule.at.getTime(); } }
         return items.length ? call('LocalNotifications', 'schedule', { notifications: items }) : null;
       })
       .then(function () { lastSig = sig; busy = false; }, function () { busy = false; });
   }
-  setTimeout(function () { sync(true); }, 2500);
-  setInterval(function () { sync(false); }, 5000);          // picks up a change of city, method or adjustments
+  setTimeout(function () { sync(true); syncWidget(true); }, 2500);
+  setInterval(function () { sync(false); syncWidget(false); }, 5000);   // picks up a change of city, method or adjustments
   // While the app is on screen the page itself announces the prayer and plays the whole adhan, so the
   // notification for a prayer that is seconds away is withdrawn; leaving the app puts it back.
   setInterval(function () {
@@ -6666,8 +6753,9 @@ window.WorshipData = {"A":{"morning":[["أَعُوذُ بِاللَّهِ مِن
     }
     if (ids.length) { call('LocalNotifications', 'cancel', { notifications: ids })['catch'](function () { /* already delivered */ }); }
   }, 3000);
-  root.document.addEventListener('visibilitychange', function () { sync(true); });
+  root.document.addEventListener('visibilitychange', function () { sync(true); syncWidget(true); if (!root.document.hidden) { takeAction(); } });
   root.NativeSync = sync;
+  root.NativeWidgetData = widgetData;
 })(typeof window !== 'undefined' ? window : this);
 </script>
 </body>

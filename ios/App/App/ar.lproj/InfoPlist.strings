@@ -2,3 +2,7 @@
 "CFBundleName" = "أوّاب";
 "NSLocationWhenInUseUsageDescription" = "يُستخدم موقعك لحساب أوقات الصلاة واتجاه القبلة في مكانك، ولإظهار المساجد القريبة منك.";
 "NSMotionUsageDescription" = "تُستخدم بوصلة الهاتف لإظهار اتجاه القبلة.";
+"ShortcutQibla" = "القبلة";
+"ShortcutAdhkar" = "الأذكار";
+"ShortcutQuran" = "القرآن";
+"ShortcutSettings" = "الإعدادات";

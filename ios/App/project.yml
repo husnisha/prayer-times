@@ -1,0 +1,75 @@
+# The Xcode project is generated from this file with XcodeGen (see the workflows), after
+# `npx cap sync ios` has copied the page into App/public.
+name: App
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+packages:
+  CapApp-SPM:
+    path: CapApp-SPM
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "3.9"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  App:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: App
+        excludes:
+          - "public"
+          - "public/**"
+          - "Info.plist"
+          - "App.entitlements"
+      - path: App/Info.plist
+        buildPhase: none
+      - path: App/App.entitlements
+        buildPhase: none
+      - path: App/public
+        type: folder
+        buildPhase: resources
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.husnisha.awwab
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+    dependencies:
+      - package: CapApp-SPM
+        product: CapApp-SPM
+      - target: AwwabWidget
+    scheme: {}
+  AwwabWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AwwabWidget
+        excludes:
+          - "Info.plist"
+          - "AwwabWidget.entitlements"
+      - path: AwwabWidget/Info.plist
+        buildPhase: none
+      - path: AwwabWidget/AwwabWidget.entitlements
+        buildPhase: none
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.husnisha.awwab.widget
+        INFOPLIST_FILE: AwwabWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AwwabWidget/AwwabWidget.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework

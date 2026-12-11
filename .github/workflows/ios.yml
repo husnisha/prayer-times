@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "3.8"
+  APP_VERSION: "3.9"
 
 jobs:
   build:
@@ -30,6 +30,28 @@ jobs:
           npm ci --no-audit --no-fund
           npx cap sync ios
           xcodebuild -version
+
+      - name: Draw the widgets on the Mac (also a quick check that their code compiles)
+        run: |
+          set -uo pipefail
+          mkdir -p previews
+          xcrun swiftc -O -parse-as-library ios/App/Shared/AwwabShared.swift ios/App/AwwabWidget/Views.swift tools/render/Render.swift \
+            -o "$RUNNER_TEMP/render" > render.log 2>&1
+          STATUS=$?
+          cat render.log
+          if [ "$STATUS" -ne 0 ]; then
+            grep -E "error:" render.log | sort -u | head -n 30 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
+            exit "$STATUS"
+          fi
+          "$RUNNER_TEMP/render" previews
+          ls -la previews
+
+      - name: Generate the Xcode project
+        run: |
+          set -euo pipefail
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          cd ios/App
+          xcodegen generate
 
       - name: Archive without signing (the same archive step the App Store build uses)
         run: |
@@ -54,11 +76,16 @@ jobs:
         run: |
           set -euo pipefail
           APP="$RUNNER_TEMP/Awwab.xcarchive/Products/Applications/App.app"
+          # An ad hoc signature that carries the entitlements, so a tool that signs the file afterwards
+          # can see that the app and its widgets ask for the same shared storage.
+          if [ -d "$APP/Frameworks" ]; then find "$APP/Frameworks" -maxdepth 1 -name "*.framework" -exec codesign --force --sign - {} \; ; fi
+          codesign --force --sign - --entitlements ios/App/AwwabWidget/AwwabWidget.entitlements "$APP/PlugIns/AwwabWidget.appex"
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements "$APP"
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -qry "Awwab-$APP_VERSION-unsigned.ipa" Payload
           {
-            echo "Unsigned build of Awwab $APP_VERSION (build $GITHUB_RUN_NUMBER) for trying the app with Sideloadly or AltStore, which sign it with your own Apple ID."
+            echo "Build of Awwab $APP_VERSION (build $GITHUB_RUN_NUMBER) without a developer signature, for trying the app with Sideloadly or AltStore, which sign it with your own Apple ID. The PNG files are drawings of the widgets made on the build machine."
             echo
             echo '```'
             xcodebuild -version | tr '\n' ' '; echo
@@ -72,6 +99,13 @@ jobs:
             echo "name ar: $(plutil -extract CFBundleDisplayName raw "$APP/ar.lproj/InfoPlist.strings" 2>/dev/null || echo missing)"
             echo "archive: $(ls "$RUNNER_TEMP/Awwab.xcarchive" | tr '\n' ' ')"
             echo "files:"; ls -1 "$APP" | tr '\n' ' '; echo
+            echo "extensions: $(ls -1 "$APP/PlugIns" | tr '\n' ' ')"
+            echo "widget id: $(plutil -extract CFBundleIdentifier raw "$APP/PlugIns/AwwabWidget.appex/Info.plist")  version: $(plutil -extract CFBundleShortVersionString raw "$APP/PlugIns/AwwabWidget.appex/Info.plist") ($(plutil -extract CFBundleVersion raw "$APP/PlugIns/AwwabWidget.appex/Info.plist"))  min iOS: $(plutil -extract MinimumOSVersion raw "$APP/PlugIns/AwwabWidget.appex/Info.plist")"
+            echo "widget point: $(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$APP/PlugIns/AwwabWidget.appex/Info.plist")"
+            echo "app groups (app): $(codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -o 'group\.[A-Za-z0-9._-]*' | sort -u | tr '\n' ' ' || echo unreadable)"
+            echo "app groups (widget): $(codesign -d --entitlements - --xml "$APP/PlugIns/AwwabWidget.appex" 2>/dev/null | grep -o 'group\.[A-Za-z0-9._-]*' | sort -u | tr '\n' ' ' || echo unreadable)"
+            echo "shortcuts: $(plutil -extract UIApplicationShortcutItems json -o - "$APP/Info.plist" | tr -d '\n' | cut -c1-400)"
+            echo "url schemes: $(plutil -extract CFBundleURLTypes json -o - "$APP/Info.plist" | tr -d '\n')"
             echo "page bytes: $(stat -f%z "$APP/public/index.html")"
             echo '```'
           } > notes.md
@@ -88,5 +122,5 @@ jobs:
         run: |
           TAG="ios-v$APP_VERSION"
           gh release delete "$TAG" --yes --cleanup-tag || true
-          gh release create "$TAG" "Awwab-$APP_VERSION-unsigned.ipa" --target "$GITHUB_SHA" --prerelease \
+          gh release create "$TAG" "Awwab-$APP_VERSION-unsigned.ipa" previews/*.png --target "$GITHUB_SHA" --prerelease \
             --title "Awwab for iPhone $APP_VERSION (unsigned)" --notes-file notes.md

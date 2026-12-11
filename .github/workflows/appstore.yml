@@ -6,6 +6,8 @@
 #   ASC_ISSUER_ID   the Issuer ID shown above the list of keys
 #   ASC_KEY_P8      the whole text of the downloaded AuthKey_XXXXXXXXXX.p8 file
 #   APPLE_TEAM_ID   the ten-character Team ID of the developer account
+# The developer account also needs two identifiers, com.husnisha.awwab and com.husnisha.awwab.widget,
+# both with the App Groups capability and the group group.com.husnisha.awwab.
 name: Sign and upload to App Store Connect
 
 on:
@@ -27,7 +29,7 @@ permissions:
   contents: read
 
 env:
-  APP_VERSION: "3.8"
+  APP_VERSION: "3.9"
 
 jobs:
   gate:
@@ -88,6 +90,8 @@ jobs:
           npm ci --no-audit --no-fund
           npx cap sync ios
           xcodebuild -version
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          (cd ios/App && xcodegen generate)
 
       - name: Put the API key where Xcode and altool look for it
         run: |
@@ -129,6 +133,14 @@ jobs:
       - name: Sign for the App Store and export the .ipa
         run: |
           set -euo pipefail
+          if [ "${{ needs.gate.outputs.sign_archive }}" != "true" ]; then
+            # The archive was built without signing. An ad hoc signature carries the entitlements
+            # (the storage shared by the app and its widgets) into the export, which signs for the store.
+            APP="$RUNNER_TEMP/Awwab.xcarchive/Products/Applications/App.app"
+            if [ -d "$APP/Frameworks" ]; then find "$APP/Frameworks" -maxdepth 1 -name "*.framework" -exec codesign --force --sign - {} \; ; fi
+            codesign --force --sign - --entitlements ios/App/AwwabWidget/AwwabWidget.entitlements "$APP/PlugIns/AwwabWidget.appex"
+            codesign --force --sign - --entitlements ios/App/App/App.entitlements "$APP"
+          fi
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -161,6 +173,13 @@ jobs:
           echo "IPA=$GITHUB_WORKSPACE/Awwab-$APP_VERSION-$GITHUB_RUN_NUMBER-appstore.ipa" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/check" && cd "$RUNNER_TEMP/check" && unzip -q "$GITHUB_WORKSPACE/Awwab-$APP_VERSION-$GITHUB_RUN_NUMBER-appstore.ipa"
           codesign -dv --verbose=2 Payload/App.app 2>&1 | grep -E "Identifier|Authority|TeamIdentifier" || true
+          GROUPS_APP="$(codesign -d --entitlements - --xml Payload/App.app 2>/dev/null | grep -o 'group\.[A-Za-z0-9._-]*' | sort -u | tr '\n' ' ' || echo missing)"
+          GROUPS_WIDGET="$(codesign -d --entitlements - --xml Payload/App.app/PlugIns/AwwabWidget.appex 2>/dev/null | grep -o 'group\.[A-Za-z0-9._-]*' | sort -u | tr '\n' ' ' || echo missing)"
+          echo "app groups: app $GROUPS_APP, widget $GROUPS_WIDGET"
+          if [ "$GROUPS_APP" = "missing" ] || [ "$GROUPS_WIDGET" = "missing" ]; then
+            echo "::error::The signed build has no shared storage (App Group) for the widgets. Enable App Groups with group.com.husnisha.awwab on both identifiers (com.husnisha.awwab and com.husnisha.awwab.widget), or run again with sign_archive=yes."
+            exit 1
+          fi
           {
             echo "### Signed build"
             echo "- Awwab $APP_VERSION, build $GITHUB_RUN_NUMBER"

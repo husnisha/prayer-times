@@ -79,5 +79,51 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.husnisha.awwab</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>awwab</string>
+			</array>
+		</dict>
+	</array>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.husnisha.awwab.qibla</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>ShortcutQibla</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>location.north.circle</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.husnisha.awwab.adhkar</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>ShortcutAdhkar</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>sun.max</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.husnisha.awwab.quran</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>ShortcutQuran</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>book</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.husnisha.awwab.settings</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>ShortcutSettings</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>gearshape</string>
+		</dict>
+	</array>
 </dict>
 </plist>
