@@ -1,5 +1,7 @@
 # Builds Awwab, signs it for the App Store with the owner's Apple Developer account and uploads it to
-# App Store Connect (TestFlight). Run it by hand from the Actions tab. It needs four repository secrets:
+# App Store Connect (TestFlight). It starts when the number in appstore-build.txt on the ios-app branch is
+# changed and committed (a number other than 0), or by hand from the Actions tab once this file is also on
+# the default branch. It needs four repository secrets:
 #   ASC_KEY_ID      the Key ID of an App Store Connect API team key with the Admin role
 #   ASC_ISSUER_ID   the Issuer ID shown above the list of keys
 #   ASC_KEY_P8      the whole text of the downloaded AuthKey_XXXXXXXXXX.p8 file
@@ -7,6 +9,9 @@
 name: Sign and upload to App Store Connect
 
 on:
+  push:
+    branches: [ios-app]
+    paths: ['appstore-build.txt']
   workflow_dispatch:
     inputs:
       upload:
@@ -25,7 +30,33 @@ env:
   APP_VERSION: "3.8"
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.read.outputs.go }}
+      upload: ${{ steps.read.outputs.upload }}
+      sign_archive: ${{ steps.read.outputs.sign_archive }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read appstore-build.txt
+        id: read
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            GO=true; UPLOAD="${{ inputs.upload }}"; SIGN="${{ inputs.sign_archive }}"
+          else
+            val() { grep -E "^$1=" appstore-build.txt | tail -n 1 | cut -d= -f2 | tr -d ' \r'; }
+            N="$(val build)"
+            if [ -n "$N" ] && [ "$N" != "0" ]; then GO=true; else GO=false; fi
+            if [ "$(val upload)" = "no" ]; then UPLOAD=false; else UPLOAD=true; fi
+            if [ "$(val sign_archive)" = "yes" ]; then SIGN=true; else SIGN=false; fi
+          fi
+          echo "go=$GO" >> "$GITHUB_OUTPUT"; echo "upload=$UPLOAD" >> "$GITHUB_OUTPUT"; echo "sign_archive=$SIGN" >> "$GITHUB_OUTPUT"
+          echo "Signed build requested: $GO (upload: $UPLOAD, sign while archiving: $SIGN)" | tee -a "$GITHUB_STEP_SUMMARY"
+
   appstore:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -75,7 +106,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ios/App
-          if [ "${{ inputs.sign_archive }}" = "true" ]; then
+          if [ "${{ needs.gate.outputs.sign_archive }}" = "true" ]; then
             SIGN=(DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates
                   -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
           else
@@ -143,7 +174,7 @@ jobs:
           retention-days: 30
 
       - name: Upload to App Store Connect
-        if: ${{ inputs.upload }}
+        if: needs.gate.outputs.upload == 'true'
         run: |
           set -uo pipefail
           xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > "$GITHUB_WORKSPACE/upload.log" 2>&1

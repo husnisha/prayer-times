@@ -1,0 +1,8 @@
+# Signed App Store build for Awwab.
+# To start one: change the number after build= to a new number (1, 2, 3 ...) and commit this file
+# on the ios-app branch. 0 means: do nothing.
+build=0
+# upload=yes sends the signed build to App Store Connect (TestFlight); upload=no only keeps the .ipa file.
+upload=yes
+# Leave this at no. Use yes only if a run fails at the step "Sign for the App Store and export the .ipa".
+sign_archive=no
