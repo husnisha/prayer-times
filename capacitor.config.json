@@ -1,10 +1,16 @@
 {
-  "appId": "com.husnisha.prayertimes",
-  "appName": "PrayerTimes",
+  "appId": "com.husnisha.awwab",
+  "appName": "Awwab",
   "webDir": "www",
   "backgroundColor": "#0a1220",
   "ios": {
     "contentInset": "always",
-    "backgroundColor": "#0a1220"
+    "backgroundColor": "#0a1220",
+    "scheme": "App"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "sound": "adhan.wav"
+    }
   }
 }

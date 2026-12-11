@@ -1,14 +1,11 @@
-# Prayer Times for iPhone
+# Awwab for iPhone
 
-The prayer times page from the `gh-pages` branch, wrapped as an iPhone app with Capacitor.
+The prayer times page (`www/index.html`, version 3.8) wrapped as an iPhone app with Capacitor 8.
 
-- `www/` holds the page itself (one HTML file).
-- `resources/` holds the app icon and the launch image.
-- `.github/workflows/ios.yml` builds the app on a Mac runner and publishes `PrayerTimes.ipa`
-  under the release tagged `ios-latest`.
+- `www/` the page. It is the same page as the web version; `native-mobile.js` inside it adds what only the app can do: adhan notifications while the app is closed (with the opening of the adhan as their sound), haptic taps and the system share sheet.
+- `ios/` the Xcode project (iPhone only, iOS 15 and later, Arabic and English names, privacy manifest).
+- `resources/` the icon, the launch image and the two notification sounds.
+- `.github/workflows/ios.yml` builds an unsigned `.ipa` on every push and publishes it as a release, for trying the app with Sideloadly or AltStore.
+- `.github/workflows/appstore.yml` run by hand: signs the app for the App Store and uploads it to App Store Connect. It needs the four repository secrets named at the top of that file.
 
-The build is not signed. Install it with Sideloadly or AltStore, which sign it with your own Apple ID.
-With a free Apple ID the app must be re-installed every 7 days.
-
-Inside the app the page also schedules a notification for each adhan over the coming twelve days,
-so the call arrives while the app is closed. Opening the app renews the schedule.
+Rights: the Quran font (KFGQPC Hafs) may not be sold or modified, so the app must stay free. The adhan recordings need the permission of their owners before the app is offered to the public.

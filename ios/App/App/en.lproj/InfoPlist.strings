@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Awwab";
+"CFBundleName" = "Awwab";
+"NSLocationWhenInUseUsageDescription" = "Your location is used to work out prayer times and the Qibla direction where you are, and to find nearby mosques.";
+"NSMotionUsageDescription" = "The compass is used to show the Qibla direction.";

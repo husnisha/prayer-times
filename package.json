@@ -1,15 +1,16 @@
 {
-  "name": "prayer-times-ios",
-  "version": "1.8.0",
+  "name": "awwab-ios",
+  "version": "3.8.0",
   "private": true,
-  "description": "iPhone app for the prayer times page: the web page in www/, wrapped with Capacitor.",
+  "description": "Awwab for iPhone: the prayer times page in www/, wrapped with Capacitor.",
   "dependencies": {
-    "@capacitor/core": "7.6.11",
-    "@capacitor/ios": "7.6.11",
-    "@capacitor/haptics": "7.0.5",
-    "@capacitor/local-notifications": "7.0.7"
+    "@capacitor/core": "8.6.3",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/share": "8.0.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "7.6.11"
+    "@capacitor/cli": "8.6.3"
   }
 }

@@ -1,6 +1,6 @@
-# Builds the iPhone app on a Mac runner and publishes the .ipa as a release.
-# The app is not signed here: it is signed on installation with the owner's own Apple ID.
-name: Build iPhone app
+# Builds the iPhone app on a Mac runner, without signing, and publishes the .ipa as a release.
+# This build is for trying the app with Sideloadly or AltStore. The App Store build is in appstore.yml.
+name: Build iPhone app (unsigned)
 
 on:
   push:
@@ -10,9 +10,12 @@ on:
 permissions:
   contents: write
 
+env:
+  APP_VERSION: "3.8"
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -21,58 +24,67 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install Capacitor
-        run: npm install --no-audit --no-fund
-
-      - name: Create the Xcode project
-        run: |
-          npx cap add ios
-          npx cap sync ios
-
-      - name: Name, permissions, icon and launch image
+      - name: Install Capacitor and copy the page into the project
         run: |
           set -euo pipefail
-          PLIST=ios/App/App/Info.plist
-          plutil -replace CFBundleDisplayName -string "أوقات الصلاة" "$PLIST"
-          plutil -replace NSLocationWhenInUseUsageDescription -string "يُستخدم موقعك لحساب اتجاه القبلة وأوقات الصلاة في مكانك. Your location is used to work out the Qibla direction and prayer times where you are." "$PLIST"
-          plutil -replace NSMotionUsageDescription -string "تُستخدم بوصلة الهاتف لإظهار اتجاه القبلة. The compass is used to show the Qibla direction." "$PLIST"
-          plutil -replace UIBackgroundModes -json '["audio"]' "$PLIST"
-          plutil -replace UISupportedInterfaceOrientations -json '["UIInterfaceOrientationPortrait"]' "$PLIST"
-          plutil -replace ITSAppUsesNonExemptEncryption -bool false "$PLIST"
-          ASSETS=ios/App/App/Assets.xcassets
-          for f in "$ASSETS"/AppIcon.appiconset/*.png; do cp resources/icon-1024.png "$f"; done
-          for f in "$ASSETS"/Splash.imageset/*.png; do cp resources/splash-2732.png "$f"; done
-          plutil -p "$PLIST"
+          npm ci --no-audit --no-fund
+          npx cap sync ios
+          xcodebuild -version
 
       - name: Build without signing
         run: |
           set -euo pipefail
           cd ios/App
-          if [ -d App.xcworkspace ]; then TARGET=(-workspace App.xcworkspace); else TARGET=(-project App.xcodeproj); fi
-          xcodebuild "${TARGET[@]}" -scheme App -configuration Release -sdk iphoneos \
+          set +e
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath "$GITHUB_WORKSPACE/build" \
-            MARKETING_VERSION=1.8 CURRENT_PROJECT_VERSION=18 \
+            MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tail -n 80
+            build > "$GITHUB_WORKSPACE/xcodebuild.log" 2>&1
+          STATUS=$?
+          set -e
+          tail -n 60 "$GITHUB_WORKSPACE/xcodebuild.log"
+          if [ "$STATUS" -ne 0 ]; then
+            grep -E "error:|\*\* BUILD FAILED" "$GITHUB_WORKSPACE/xcodebuild.log" | sort -u | head -n 30 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
+            exit "$STATUS"
+          fi
 
-      - name: Package the .ipa
+      - name: Package the .ipa and describe it
         run: |
           set -euo pipefail
+          APP=build/Build/Products/Release-iphoneos/App.app
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry PrayerTimes.ipa Payload
-          ls -la PrayerTimes.ipa
+          cp -R "$APP" Payload/
+          zip -qry "Awwab-$APP_VERSION-unsigned.ipa" Payload
+          {
+            echo "Unsigned build of Awwab $APP_VERSION (build $GITHUB_RUN_NUMBER) for trying the app with Sideloadly or AltStore, which sign it with your own Apple ID."
+            echo
+            echo '```'
+            xcodebuild -version | tr '\n' ' '; echo
+            echo "ipa bytes: $(stat -f%z "Awwab-$APP_VERSION-unsigned.ipa")"
+            echo "bundle id: $(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")"
+            echo "version: $(plutil -extract CFBundleShortVersionString raw "$APP/Info.plist") ($(plutil -extract CFBundleVersion raw "$APP/Info.plist"))"
+            echo "sdk: $(plutil -extract DTSDKName raw "$APP/Info.plist")  xcode: $(plutil -extract DTXcode raw "$APP/Info.plist")  min iOS: $(plutil -extract MinimumOSVersion raw "$APP/Info.plist")"
+            echo "device family: $(plutil -extract UIDeviceFamily json -o - "$APP/Info.plist")"
+            echo "localizations: $(plutil -extract CFBundleLocalizations json -o - "$APP/Info.plist")"
+            echo "background modes: $(plutil -extract UIBackgroundModes json -o - "$APP/Info.plist")"
+            echo "name ar: $(plutil -extract CFBundleDisplayName raw "$APP/ar.lproj/InfoPlist.strings" 2>/dev/null || echo missing)"
+            echo "files:"; ls -1 "$APP" | tr '\n' ' '; echo
+            echo "page bytes: $(stat -f%z "$APP/public/index.html")"
+            echo '```'
+          } > notes.md
+          cat notes.md
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PrayerTimes-ipa
-          path: PrayerTimes.ipa
+          name: Awwab-unsigned-ipa
+          path: Awwab-*-unsigned.ipa
 
       - name: Publish as a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete ios-latest --yes --cleanup-tag || true
-          gh release create ios-latest PrayerTimes.ipa --target "$GITHUB_SHA" --prerelease \
-            --title "Prayer Times for iPhone 1.8 (unsigned)" \
-            --notes "Unsigned build of the iPhone app. Install it with Sideloadly or AltStore, which sign it with your own Apple ID."
+          TAG="ios-v$APP_VERSION"
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" "Awwab-$APP_VERSION-unsigned.ipa" --target "$GITHUB_SHA" --prerelease \
+            --title "Awwab for iPhone $APP_VERSION (unsigned)" --notes-file notes.md
