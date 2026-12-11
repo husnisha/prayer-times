@@ -31,28 +31,29 @@ jobs:
           npx cap sync ios
           xcodebuild -version
 
-      - name: Build without signing
+      - name: Archive without signing (the same archive step the App Store build uses)
         run: |
           set -euo pipefail
           cd ios/App
           set +e
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
-            -destination 'generic/platform=iOS' -derivedDataPath "$GITHUB_WORKSPACE/build" \
+          xcodebuild archive -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Awwab.xcarchive" \
+            -derivedDataPath "$GITHUB_WORKSPACE/build" \
             MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build > "$GITHUB_WORKSPACE/xcodebuild.log" 2>&1
+            > "$GITHUB_WORKSPACE/xcodebuild.log" 2>&1
           STATUS=$?
           set -e
           tail -n 60 "$GITHUB_WORKSPACE/xcodebuild.log"
           if [ "$STATUS" -ne 0 ]; then
-            grep -E "error:|\*\* BUILD FAILED" "$GITHUB_WORKSPACE/xcodebuild.log" | sort -u | head -n 30 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
+            grep -E "error:|\*\* ARCHIVE FAILED" "$GITHUB_WORKSPACE/xcodebuild.log" | sort -u | head -n 30 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
             exit "$STATUS"
           fi
 
       - name: Package the .ipa and describe it
         run: |
           set -euo pipefail
-          APP=build/Build/Products/Release-iphoneos/App.app
+          APP="$RUNNER_TEMP/Awwab.xcarchive/Products/Applications/App.app"
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -qry "Awwab-$APP_VERSION-unsigned.ipa" Payload
@@ -69,6 +70,7 @@ jobs:
             echo "localizations: $(plutil -extract CFBundleLocalizations json -o - "$APP/Info.plist")"
             echo "background modes: $(plutil -extract UIBackgroundModes json -o - "$APP/Info.plist")"
             echo "name ar: $(plutil -extract CFBundleDisplayName raw "$APP/ar.lproj/InfoPlist.strings" 2>/dev/null || echo missing)"
+            echo "archive: $(ls "$RUNNER_TEMP/Awwab.xcarchive" | tr '\n' ' ')"
             echo "files:"; ls -1 "$APP" | tr '\n' ' '; echo
             echo "page bytes: $(stat -f%z "$APP/public/index.html")"
             echo '```'
