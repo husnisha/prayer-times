@@ -48,9 +48,15 @@ public class AwwabBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("json is missing")
             return
         }
-        let saved = AwwabStore.save(json: json)
+        let result = AwwabStore.save(json: json)
         WidgetCenter.shared.reloadAllTimelines()
-        call.resolve(["saved": saved, "group": AwwabStore.groupID ?? ""])
+        call.resolve([
+            "saved": result.group || result.keychain == errSecSuccess,
+            "group": AwwabStore.groupID ?? "",
+            "profileGroups": AwwabStore.profileGroups(),
+            "keychain": Int(result.keychain),
+            "keychainGroup": AwwabKeychain.accessGroup()
+        ])
     }
 
     @objc func takeLaunchAction(_ call: CAPPluginCall) {

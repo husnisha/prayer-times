@@ -1835,7 +1835,7 @@ html[lang="en"] #readMark i { transform: scaleX(-1); }
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '3.9',
+    lang: lang, t: t, VERSION: '3.9.1',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -6689,11 +6689,13 @@ window.WorshipData = {"A":{"morning":[["أَعُوذُ بِاللَّهِ مِن
     var json;
     try { json = JSON.stringify(widgetData()); } catch (e) { return; }
     call('AwwabBridge', 'saveWidgetData', { json: json }).then(function (r) {
-      // The storage shared with the widgets is granted when the app is signed; without it they stay empty.
-      root.NativeWidgetSaved = !!(r && r.saved);
+      // The widgets read the times from storage shared with the app. When this copy of the app was
+      // signed without it, the code tells which road was closed.
+      root.NativeWidgetInfo = r || null;
       if (r && r.saved === false && !widgetWarned) {
         widgetWarned = true;
-        App.toast(EN ? 'Widgets cannot read the times in this copy of the app.' : 'الأدوات المصغّرة لا تستطيع قراءة الأوقات في هذه النسخة من التطبيق.', 9000);
+        App.toast((EN ? 'Widgets cannot read the times in this copy of the app.' : 'الأدوات المصغّرة لا تستطيع قراءة الأوقات في هذه النسخة من التطبيق.') +
+                  ' (G' + (r.group ? 1 : 0) + ' K' + r.keychain + ')', 9000);
       }
     }, function () { lastWidget = ''; });
   }

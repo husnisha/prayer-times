@@ -40,11 +40,21 @@ struct AwwabHeader: View {
 struct AwwabOpenAppNote: View {
     let snap: AwwabSnapshot
     var body: some View {
-        Text(snap.label("open"))
-            .font(.system(size: 14, weight: .medium))
-            .foregroundColor(AwwabPalette.cream)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(spacing: 6) {
+            Spacer(minLength: 0)
+            Text(snap.label("open"))
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(AwwabPalette.cream)
+                .multilineTextAlignment(.center)
+            Spacer(minLength: 0)
+            if !snap.note.isEmpty {
+                Text(snap.note)
+                    .font(.system(size: 9, weight: .regular, design: .monospaced))
+                    .foregroundColor(AwwabPalette.mist.opacity(0.7))
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

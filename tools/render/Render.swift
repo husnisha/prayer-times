@@ -18,6 +18,7 @@ struct Render {
         var empty = AwwabSnapshot.make(from: nil, at: now)
         empty.rtl = true
         empty.labels = AwwabSnapshot.fallbackLabels(arabic: true)
+        empty.note = "G0 K-25300"
         save(card(NextPrayerSmallView(snap: empty), width: 170, height: 170), "\(out)/widget-small-empty.png")
     }
 

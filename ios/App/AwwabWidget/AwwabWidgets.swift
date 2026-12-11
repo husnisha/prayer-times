@@ -26,7 +26,9 @@ struct AwwabProvider: TimelineProvider {
         let now = Date()
         let data = AwwabStore.load()
         let changes = AwwabSnapshot.changeDates(from: data, after: now, limit: 12)
-        var entries = [AwwabEntry(date: now, snap: .make(from: data, at: now))]
+        var first = AwwabSnapshot.make(from: data, at: now)
+        if !first.hasData { first.note = AwwabStore.diagnostics }
+        var entries = [AwwabEntry(date: now, snap: first)]
         for change in changes {
             // One second on, so the entry that starts at a prayer already points at the one after it.
             entries.append(AwwabEntry(date: change, snap: .make(from: data, at: change.addingTimeInterval(1))))
@@ -36,7 +38,8 @@ struct AwwabProvider: TimelineProvider {
     }
 }
 
-struct NextPrayerWidgetView: View {
+/// One widget in every size, so a widget on the Home Screen can be resized from its own menu.
+struct PrayerTimesWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: AwwabEntry
 
@@ -49,6 +52,10 @@ struct NextPrayerWidgetView: View {
                 NextPrayerCircularView(snap: entry.snap).containerBackground(for: .widget) { Color.clear }
             case .accessoryInline:
                 NextPrayerInlineView(snap: entry.snap).containerBackground(for: .widget) { Color.clear }
+            case .systemMedium:
+                DayTimesMediumView(snap: entry.snap).containerBackground(for: .widget) { AwwabPalette.sky }
+            case .systemLarge:
+                DayTimesLargeView(snap: entry.snap).containerBackground(for: .widget) { AwwabPalette.sky }
             default:
                 NextPrayerSmallView(snap: entry.snap).containerBackground(for: .widget) { AwwabPalette.sky }
             }
@@ -57,49 +64,20 @@ struct NextPrayerWidgetView: View {
     }
 }
 
-struct NextPrayerWidget: Widget {
+struct PrayerTimesWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "AwwabNextPrayer", provider: AwwabProvider()) { entry in
-            NextPrayerWidgetView(entry: entry)
+        StaticConfiguration(kind: "AwwabPrayerTimes", provider: AwwabProvider()) { entry in
+            PrayerTimesWidgetView(entry: entry)
         }
-        .configurationDisplayName(AwwabSnapshot.deviceIsArabic ? "الصلاة القادمة" : "Next prayer")
-        .description(AwwabSnapshot.deviceIsArabic ? "اسم الصلاة القادمة ووقتها والمدة الباقية." : "The next prayer, its time and the time left.")
-        .supportedFamilies([.systemSmall, .accessoryRectangular, .accessoryCircular, .accessoryInline])
-    }
-}
-
-struct DayTimesWidgetView: View {
-    @Environment(\.widgetFamily) private var family
-    let entry: AwwabEntry
-
-    var body: some View {
-        Group {
-            if family == .systemLarge {
-                DayTimesLargeView(snap: entry.snap)
-            } else {
-                DayTimesMediumView(snap: entry.snap)
-            }
-        }
-        .containerBackground(for: .widget) { AwwabPalette.sky }
-        .widgetURL(URL(string: "awwab://home"))
-    }
-}
-
-struct DayTimesWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "AwwabDayTimes", provider: AwwabProvider()) { entry in
-            DayTimesWidgetView(entry: entry)
-        }
-        .configurationDisplayName(AwwabSnapshot.deviceIsArabic ? "مواقيت اليوم" : "Today's prayer times")
-        .description(AwwabSnapshot.deviceIsArabic ? "أوقات الصلاة لليوم مع الصلاة القادمة والتاريخ الهجري." : "Today's prayer times with the next prayer and the Hijri date.")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .configurationDisplayName(AwwabSnapshot.deviceIsArabic ? "مواقيت الصلاة" : "Prayer times")
+        .description(AwwabSnapshot.deviceIsArabic ? "الصلاة القادمة والمدة الباقية، وفي المقاسين الأكبر أوقات اليوم كلها." : "The next prayer and the time left; the two larger sizes add all of today's times.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
 
 @main
 struct AwwabWidgetBundle: WidgetBundle {
     var body: some Widget {
-        NextPrayerWidget()
-        DayTimesWidget()
+        PrayerTimesWidget()
     }
 }

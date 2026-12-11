@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 env:
-  APP_VERSION: "3.9"
+  APP_VERSION: "3.9.1"
 
 jobs:
   gate:

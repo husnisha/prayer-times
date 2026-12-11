@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// What the app hands to its widgets: thirty days of prayer times, already worked out by the app
 /// and already written the way the app shows them.
@@ -52,16 +53,76 @@ enum AwwabStore {
         return UserDefaults(suiteName: id)
     }
 
-    @discardableResult
-    static func save(json: String) -> Bool {
-        guard let store = defaults else { return false }
-        store.set(json, forKey: dataKey)
-        return true
+    /// Saves in the shared storage when the app has it, and always in the keychain as a second road:
+    /// some ways of signing the app give it and its widgets a common keychain but no app group.
+    static func save(json: String) -> (group: Bool, keychain: OSStatus) {
+        var inGroup = false
+        if let store = defaults {
+            store.set(json, forKey: dataKey)
+            inGroup = true
+        }
+        return (inGroup, AwwabKeychain.save(json))
     }
 
     static func load() -> AwwabData? {
-        guard let json = defaults?.string(forKey: dataKey), let data = json.data(using: .utf8) else { return nil }
+        if let json = defaults?.string(forKey: dataKey), let data = decode(json) { return data }
+        if let json = AwwabKeychain.load().json, let data = decode(json) { return data }
+        return nil
+    }
+
+    private static func decode(_ json: String) -> AwwabData? {
+        guard let data = json.data(using: .utf8) else { return nil }
         return try? JSONDecoder().decode(AwwabData.self, from: data)
+    }
+
+    /// A short code for the empty widget, so a screenshot tells which road is closed.
+    static var diagnostics: String {
+        "G\(groupID == nil ? 0 : 1) K\(AwwabKeychain.load().status)"
+    }
+}
+
+/// The times, kept as one keychain item. They are not secret; the keychain is used only because the
+/// app and its widgets can sometimes both reach it when they cannot share an app group.
+enum AwwabKeychain {
+    static let service = "com.husnisha.awwab.widgetdata"
+    static let account = "times"
+
+    private static var base: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: service,
+         kSecAttrAccount as String: account]
+    }
+
+    static func save(_ json: String) -> OSStatus {
+        guard let data = json.data(using: .utf8) else { return errSecParam }
+        SecItemDelete(base as CFDictionary)
+        var item = base
+        item[kSecValueData as String] = data
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        return SecItemAdd(item as CFDictionary, nil)
+    }
+
+    static func load() -> (json: String?, status: OSStatus) {
+        var query = base
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var found: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &found)
+        if status == errSecSuccess, let data = found as? Data {
+            return (String(data: data, encoding: .utf8), status)
+        }
+        return (nil, status)
+    }
+
+    /// The keychain group the item landed in, for the diagnostics.
+    static func accessGroup() -> String {
+        var query = base
+        query[kSecReturnAttributes as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var found: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &found) == errSecSuccess,
+              let attributes = found as? [String: Any] else { return "" }
+        return attributes[kSecAttrAccessGroup as String] as? String ?? ""
     }
 }
 
@@ -77,6 +138,7 @@ struct AwwabSnapshot {
     var nextDate = Date()
     var previousDate = Date()
     var labels: [String: String] = [:]
+    var note =             // shown small on an empty widget
 
     /// The five prayers among the six moments of a day; sunrise is shown but is never "the next prayer".
     static let prayerSlots = [0, 2, 3, 4, 5]
