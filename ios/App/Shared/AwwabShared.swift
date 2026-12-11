@@ -138,7 +138,7 @@ struct AwwabSnapshot {
     var nextDate = Date()
     var previousDate = Date()
     var labels: [String: String] = [:]
-    var note =             // shown small on an empty widget
+    var note = ""            // shown small on an empty widget
 
     /// The five prayers among the six moments of a day; sunrise is shown but is never "the next prayer".
     static let prayerSlots = [0, 2, 3, 4, 5]

@@ -33,7 +33,7 @@ jobs:
 
       - name: Draw the widgets on the Mac (also a quick check that their code compiles)
         run: |
-          set -uo pipefail
+          set +e
           mkdir -p previews
           xcrun swiftc -O -parse-as-library ios/App/Shared/AwwabShared.swift ios/App/AwwabWidget/Views.swift tools/render/Render.swift \
             -o "$RUNNER_TEMP/render" > render.log 2>&1
@@ -43,6 +43,7 @@ jobs:
             grep -E "error:" render.log | sort -u | head -n 30 | while IFS= read -r line; do echo "::error::${line:0:900}"; done
             exit "$STATUS"
           fi
+          set -e
           "$RUNNER_TEMP/render" previews
           ls -la previews
 
