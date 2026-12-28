@@ -14,6 +14,17 @@ Font: KFGQPC HAFS Uthmanic Script, version 18 (UthmanicHafs1Ver18.ttf), embedded
 Recitations are streamed, not stored: verse files from https://everyayah.com, with whole surahs from
    https://www.mp3quran.net as a fallback.
 
+Tafsir
+   Al-Tafsir Al-Muyassar (King Fahd Glorious Quran Printing Complex) is inside the page, verse by verse,
+   with the short introduction to each surah that accompanies it in the source. The text was taken from
+   the open collection tafsir_api 1.4.0 (https://github.com/spa5k/tafsir_api), whose source for it is
+   QUL, Quranic Universal Library (https://qul.tarteel.ai/resources/tafsir/38). The words are unchanged;
+   each surah's introduction was separated from the tafsir of its first verse. The rights to the tafsir
+   remain with its publisher. The other tafsirs offered on the tafsir screen are not stored: each verse
+   is fetched from the same collection through https://cdn.jsdelivr.net when it is opened.
+
+Unpacking the tafsir: tiny-inflate 1.0.3 by Devon Govett (https://github.com/foliojs/tiny-inflate, MIT).
+
 Countries and cities
    The offline list of countries and cities comes from GeoNames (https://www.geonames.org), licensed
    CC BY 4.0, through the packages i18n-cities and @triplestepab/all-the-cities (both MIT).
