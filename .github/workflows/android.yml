@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -97,3 +97,21 @@ jobs:
           name: android-look-${{ matrix.api }}
           path: look
           retention-days: 14
+
+  # Kept as a draft, which only the owner of the repository sees.
+  keep:
+    needs: [build, look]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir up
+          cp all/android-build/* up/
+          for d in all/android-look-*; do n=${d##*-}; for f in "$d"/*; do [ -f "$f" ] && cp "$f" "up/api$n-$(basename "$f")"; done; done
+          ls -l up
+          gh release create "android-draft-${{ github.run_number }}" up/* --repo "${{ github.repository }}" --draft --title "Android build ${{ github.run_number }}" --notes "Unsigned build and the pictures of its test."
