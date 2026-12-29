@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أوّاب</string>
+    <string name="title_activity_main">أوّاب</string>
+    <string name="sc_qibla">القبلة</string>
+    <string name="sc_adhkar">الأذكار</string>
+    <string name="sc_quran">القرآن</string>
+    <string name="sc_settings">الإعدادات</string>
+    <string name="widget_next">الصلاة القادمة</string>
+    <string name="widget_next_about">الصلاة القادمة ووقتها والمتبقي عليها</string>
+    <string name="widget_day">مواقيت الصلاة</string>
+    <string name="widget_day_about">الصلاة القادمة ومواقيت اليوم الستة</string>
+    <string name="widget_open">افتح أوّاب لعرض الأوقات</string>
+    <string name="save_file">حفظ على الهاتف</string>
+    <string name="saved">تم الحفظ</string>
+    <string name="not_saved">تعذّر الحفظ</string>
+    <string name="channel_playback">التلاوة</string>
+    <string name="playing">تُشغَّل الآن</string>
+    <string name="pause">إيقاف مؤقت</string>
+</resources>

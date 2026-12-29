@@ -1,0 +1,71 @@
+Quran text and font used by this page
+=====================================
+
+Quran text
+   The Uthmani text of the King Fahd Glorious Quran Printing Complex (Hafs), as published by
+   The Noble Qur'an Encyclopedia (https://quranenc.com) and packaged in quran-json 3.1.2
+   (https://github.com/risan/quran-json, CC BY 4.0). The text is unchanged.
+
+Font: KFGQPC HAFS Uthmanic Script, version 18 (UthmanicHafs1Ver18.ttf), embedded unchanged
+   Copyright (c) 2010 King Fahd Glorious Quran Printing Complex, AlMadinah AlMunawarrah.
+   The font's licence grants, free of cost, the rights to use, copy and distribute it; it must not be
+   sold or modified. This page must therefore stay free of charge for as long as it carries this font.
+
+Recitations are streamed, not stored: verse files from https://everyayah.com, with whole surahs from
+   https://www.mp3quran.net as a fallback.
+
+Tafsir
+   Al-Tafsir Al-Muyassar (King Fahd Glorious Quran Printing Complex) is inside the page, verse by verse,
+   with the short introduction to each surah that accompanies it in the source. The text was taken from
+   the open collection tafsir_api 1.4.0 (https://github.com/spa5k/tafsir_api), whose source for it is
+   QUL, Quranic Universal Library (https://qul.tarteel.ai/resources/tafsir/38). The words are unchanged;
+   each surah's introduction was separated from the tafsir of its first verse. The rights to the tafsir
+   remain with its publisher. The other tafsirs offered on the tafsir screen are not stored: each verse
+   is fetched from the same collection through https://cdn.jsdelivr.net when it is opened.
+
+Word by word
+   The meaning, morphology, parsing and readings of every word were prepared by the scholarly team of the
+   Tafsir Center for Quranic Studies (https://tafsir.net) and are published in its data set tafsir-mcp-data under
+   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They were taken from copies of that data set on GitHub:
+   namat4131-lgtm/rooh-wa-rayhan-tafsir (meanings), mushafi1/maeen-data (morphology) and 9a7er1-ui/tafsir-library
+   (parsing and readings). The plain spelling used by the search is the same data set's list of words. Changes made here: the texts were tied to the words of the Quran text above and packed;
+   presentation-form letters, invisible characters and spacing were tidied. The wording is unchanged. The Center
+   notes that its readings are raw and need a specialist reciter for scholarly use. This credit does not mean that
+   the Center endorses this app.
+
+Reasons of revelation
+   From the same data set of the Tafsir Center (CC BY 4.0), through mushafi1/maeen-data on GitHub. Each account was
+   tied to the verses it names; accounts that only say "see the one before" are shown after that one; the quoted
+   verse at the head of each was left out, as the screen shows it. The wording is unchanged.
+
+Rules of tajweed
+   Quran Tajweed 0.5.0 by Quran.ws (https://github.com/quran-ws/quran-tajweed), licensed under CC BY 4.0. Modified:
+   yes. The places were tied to the letters of the text in this page, a selection of the rules is shown in groups with
+   this app's own colours and wording, 23 places missing from the data were added and one was removed, by the signs of
+   the Mushaf.
+
+Times of the words in the recitation
+   quran-align, release of 24 November 2016, by Colin Fair (https://github.com/cpfair/quran-align), licensed under
+   CC BY 4.0. Times that were clearly wrong were left out or taken from another recording. The recordings themselves
+   are not in this page: they are played from everyayah.com.
+
+Unpacking the tafsir and the words: tiny-inflate 1.0.3 by Devon Govett (https://github.com/foliojs/tiny-inflate, MIT).
+
+Countries and cities
+   The offline list of countries and cities comes from GeoNames (https://www.geonames.org), licensed
+   CC BY 4.0, through the packages i18n-cities and @triplestepab/all-the-cities (both MIT).
+
+Mushaf pages
+   Where each page, juz and hizb quarter of the Madinah Mushaf (Hafs) starts: from the npm package quran-meta 7.1.0 (MIT).
+
+Adhkar, duas and hadith
+   Morning and evening adhkar, the supplications of "Hisn al-Muslim" (Sa'id ibn Ali ibn Wahf al-Qahtani) and
+   the forty hadith of al-Nawawi: text from the npm packages @kazishariar/morning-evening-adhkar-data,
+   @kazishariar/hisnul-muslim-data and @kazishariar/nawawi-40-hadith-data (1.0.3), published under CC BY 4.0
+   by the "Dua Speed Reader Research Collective". Spacing and brackets were tidied; the wording is unchanged.
+   The ninety-nine names of Allah: list from github.com/KabDeveloper/99-Names-Of-Allah, with a few vowel marks
+   corrected.
+
+Nearby mosques
+   Looked up live from OpenStreetMap (https://www.openstreetmap.org/copyright, ODbL) through the public
+   Overpass API; nothing is stored in the page.

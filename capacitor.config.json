@@ -1,0 +1,14 @@
+{
+  "appId": "com.husnisha.awwab",
+  "appName": "Awwab",
+  "webDir": "www",
+  "backgroundColor": "#0a1220",
+  "android": {
+    "backgroundColor": "#0a1220",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable" },
+    "LocalNotifications": { "smallIcon": "ic_stat_awwab", "iconColor": "#C8963E" }
+  }
+}

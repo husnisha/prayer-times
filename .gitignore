@@ -1,0 +1,12 @@
+node_modules/
+out/
+look/
+*.log
+*.apk
+*.aab
+*.jks
+*.keystore
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

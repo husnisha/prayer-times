@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Awwab</string>
+    <string name="title_activity_main">Awwab</string>
+    <string name="package_name">com.husnisha.awwab</string>
+    <string name="custom_url_scheme">com.husnisha.awwab</string>
+    <string name="sc_qibla">Qibla</string>
+    <string name="sc_adhkar">Adhkar</string>
+    <string name="sc_quran">Quran</string>
+    <string name="sc_settings">Settings</string>
+    <string name="widget_next">Next prayer</string>
+    <string name="widget_next_about">The next prayer, its time and the time left</string>
+    <string name="widget_day">Prayer times</string>
+    <string name="widget_day_about">The next prayer and the six times of the day</string>
+    <string name="widget_open">Open Awwab to show the times</string>
+    <string name="save_file">Save to the phone</string>
+    <string name="saved">Saved</string>
+    <string name="not_saved">It could not be saved</string>
+    <string name="channel_playback">Recitation</string>
+    <string name="playing">Playing now</string>
+    <string name="pause">Pause</string>
+</resources>
