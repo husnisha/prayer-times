@@ -28,7 +28,7 @@ Word by word
    Tafsir Center for Quranic Studies (https://tafsir.net) and are published in its data set tafsir-mcp-data under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They were taken from copies of that data set on GitHub:
    namat4131-lgtm/rooh-wa-rayhan-tafsir (meanings), mushafi1/maeen-data (morphology) and 9a7er1-ui/tafsir-library
-   (parsing and readings). Changes made here: the texts were tied to the words of the Quran text above and packed;
+   (parsing and readings). The plain spelling used by the search is the same data set's list of words. Changes made here: the texts were tied to the words of the Quran text above and packed;
    presentation-form letters, invisible characters and spacing were tidied. The wording is unchanged. The Center
    notes that its readings are raw and need a specialist reciter for scholarly use. This credit does not mean that
    the Center endorses this app.

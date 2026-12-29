@@ -6,3 +6,4 @@
 "ShortcutAdhkar" = "الأذكار";
 "ShortcutQuran" = "القرآن";
 "ShortcutSettings" = "الإعدادات";
+"NSPhotoLibraryAddUsageDescription" = "يُستخدم فقط عندما تختار حفظ صورة آية في صورك.";

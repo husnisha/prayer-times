@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Capacitor
 import WidgetKit
 
@@ -32,7 +33,8 @@ public class AwwabBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "AwwabBridge"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "saveWidgetData", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "takeLaunchAction", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "takeLaunchAction", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sharePicture", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
@@ -57,6 +59,40 @@ public class AwwabBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             "keychain": Int(result.keychain),
             "keychainGroup": AwwabKeychain.accessGroup()
         ])
+    }
+
+    /// Opens the system share sheet with a picture the page has drawn. Resolves when the sheet is closed.
+    @objc func sharePicture(_ call: CAPPluginCall) {
+        guard let text = call.getString("data"), let data = Data(base64Encoded: text), UIImage(data: data) != nil else {
+            call.reject("the picture is missing")
+            return
+        }
+        let given = (call.getString("name") ?? "Awwab.png") as NSString
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(given.lastPathComponent)
+        do {
+            try data.write(to: url, options: .atomic)
+        } catch {
+            call.reject("the picture could not be written")
+            return
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let controller = self?.bridge?.viewController else {
+                call.reject("no screen to share from")
+                return
+            }
+            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            sheet.completionWithItemsHandler = { _, completed, _, _ in
+                try? FileManager.default.removeItem(at: url)
+                call.resolve(["completed": completed])
+            }
+            // On an iPad the sheet is a popover and has to point somewhere.
+            if let popover = sheet.popoverPresentationController {
+                popover.sourceView = controller.view
+                popover.sourceRect = CGRect(x: controller.view.bounds.midX, y: controller.view.bounds.maxY - 80, width: 1, height: 1)
+                popover.permittedArrowDirections = []
+            }
+            controller.present(sheet, animated: true)
+        }
     }
 
     @objc func takeLaunchAction(_ call: CAPPluginCall) {

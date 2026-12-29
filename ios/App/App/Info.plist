@@ -71,6 +71,8 @@
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is used to work out prayer times and the Qibla direction where you are, and to find nearby mosques.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used only when you choose to save a verse picture to your photos.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>The compass is used to show the Qibla direction.</string>
 	<key>UIBackgroundModes</key>
