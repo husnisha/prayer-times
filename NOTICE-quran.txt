@@ -33,6 +33,11 @@ Word by word
    notes that its readings are raw and need a specialist reciter for scholarly use. This credit does not mean that
    the Center endorses this app.
 
+Reasons of revelation
+   From the same data set of the Tafsir Center (CC BY 4.0), through mushafi1/maeen-data on GitHub. Each account was
+   tied to the verses it names; accounts that only say "see the one before" are shown after that one; the quoted
+   verse at the head of each was left out, as the screen shows it. The wording is unchanged.
+
 Unpacking the tafsir and the words: tiny-inflate 1.0.3 by Devon Govett (https://github.com/foliojs/tiny-inflate, MIT).
 
 Countries and cities
