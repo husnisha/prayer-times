@@ -51,7 +51,7 @@ def basics():
     say('planned', pg.ev('Capacitor.Plugins.LocalNotifications.getPending().then(function(r){var n=r.notifications;return n.length+" "+JSON.stringify(n[0])})'))
     say('widget data', pg.ev('JSON.stringify(NativeWidgetInfo)'))
 step('basics', basics)
-say('alarms', sh("dumpsys alarm | grep -c 'TimedNotificationPublisher\\|%s'" % P))
+say('alarms', sh("dumpsys alarm | grep -c -E 'TimedNotificationPublisher|%s'" % P))
 def reader():
     pg.ev("Reader.open(AppContent.CARDS.filter(function(c){return c.id==='mushaf'})[0],{s:2,a:255},false)"); time.sleep(6); shot('02-reader'); say('colours', pg.ev('JSON.stringify(Tajweed.state().sizes)'))
     pg.ev('QuranPlus.verse(2,255,1)'); time.sleep(2); shot('03-word')
@@ -61,13 +61,13 @@ def reader():
     pg.ev('Tools.openQibla()'); time.sleep(3); shot('05-qibla'); say('compass', pg.ev('document.getElementById("qibla").innerText.replace(/\\s+/g," ").slice(0,160)')); sh('input keyevent 4'); time.sleep(1)
 step('reader', reader)
 def share():
-    pg.ev('QuranMore.picture(94,5)'); time.sleep(5); pg.ev('document.getElementById("picSend").click()'); time.sleep(5); shot('06-share'); say('chooser', sh("dumpsys activity activities | grep -m3 -i 'chooser\\|resolver'")[:300]); sh('input keyevent 4'); time.sleep(2)
+    pg.ev('QuranMore.picture(94,5)'); time.sleep(5); pg.ev('document.getElementById("picSend").click()'); time.sleep(5); shot('06-share'); say('chooser', sh("dumpsys activity activities | grep -m3 -i -E 'chooser|resolver'")[:300]); sh('input keyevent 4'); time.sleep(2)
     pg.ev('QuranMore.close();QuranMore.backup()'); time.sleep(1); pg.ev('document.querySelector("[data-m=bkSave]").click()'); time.sleep(4); shot('07-backup'); sh('input keyevent 4'); time.sleep(2); pg.ev('QuranMore.close()')
 step('share', share)
 def sound():
     # A recitation: made here, since the test needs only something that plays for a while.
     pg.ev('''(function(){var r=8000,n=r*60,b=new ArrayBuffer(44+n*2),v=new DataView(b);function s(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}s(0,"RIFF");v.setUint32(4,36+n*2,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,"data");v.setUint32(40,n*2,true);for(var i=0;i<n;i++)v.setInt16(44+i*2,3000*Math.sin(i/6),true);window.__t=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));return __t.play().then(function(){return "ok"},String)})()''')
-    time.sleep(5); say('service', sh("dumpsys activity services %s | grep -i 'PlaybackService\\|isForeground' | head -4" % P))
+    time.sleep(5); say('service', sh("dumpsys activity services %s | grep -i -E 'PlaybackService|isForeground' | head -4" % P))
     a = pg.ev('__t.currentTime'); sh('input keyevent 26'); time.sleep(12); b = pg.ev('__t.currentTime'); say('sound with the screen off: from', a, 'to', b); sh('input keyevent 26; wm dismiss-keyguard'); time.sleep(2)
     sh('cmd statusbar expand-notifications'); time.sleep(3); shot('08-playing'); sh('cmd statusbar collapse'); pg.ev('NativePause()'); time.sleep(9); say('service after the pause', repr(sh("dumpsys activity services %s | grep -i 'ServiceRecord' | head -3" % P)))
 step('sound', sound)
@@ -77,7 +77,7 @@ def adhan():
     at = fj[1] // 1000 - 45; pg.ws.close(); sh('input keyevent 3'); time.sleep(3)
     say('closed', sh('am kill %s; pidof %s' % (P, P)) or 'yes'); sh('input keyevent 26'); time.sleep(1); sh('date @%d; am broadcast -a android.intent.action.TIME_SET' % at); say('clock', sh('date'))
     for i in range(20):
-        time.sleep(6); t = sh("dumpsys notification --noredact | grep -A25 'pkg=%s' | grep -i 'channel=\\|android.title\\|android.text' | head -4" % P)
+        time.sleep(6); t = sh("dumpsys notification --noredact | grep -A25 'pkg=%s' | grep -i -E 'channel=|android.title|android.text' | head -4" % P)
         if 'adhan' in t: break
     say('came at', sh('date'), '|', re.sub(r'\s+', ' ', t)[:420]); say('sound', sh("dumpsys audio | grep -i 'state:started' | head -3") or sh("dumpsys media.player | grep -i raw | head"))
     sh('input keyevent 224'); time.sleep(2); shot('09-adhan-lock'); sh('wm dismiss-keyguard; cmd statusbar expand-notifications'); time.sleep(3); shot('10-adhan'); sh('cmd statusbar collapse')
@@ -92,7 +92,7 @@ def reboot():
     for _ in range(60):
         if sh('getprop sys.boot_completed') == '1': break
         time.sleep(3)
-    time.sleep(25); say('alarms after a restart', sh("dumpsys alarm | grep -c 'TimedNotificationPublisher\\|%s'" % P))
+    time.sleep(25); say('alarms after a restart', sh("dumpsys alarm | grep -c -E 'TimedNotificationPublisher|%s'" % P))
 if API >= 33: step('reboot', reboot)
 say('crashes', sh("logcat -d -b crash | grep -A12 '%s' | head -40" % P) or 'none')
-say('page errors', sh("logcat -d | grep -i 'Capacitor/Console.*error\\|Uncaught' | head -20") or 'none')
+say('page errors', sh("logcat -d | grep -i -E 'Capacitor/Console.*error|Uncaught' | head -20") or 'none')
