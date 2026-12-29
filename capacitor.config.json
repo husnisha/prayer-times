@@ -5,10 +5,19 @@
   "backgroundColor": "#0a1220",
   "android": {
     "backgroundColor": "#0a1220",
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "minWebViewVersion": 90
   },
   "plugins": {
-    "SystemBars": { "insetsHandling": "disable" },
-    "LocalNotifications": { "smallIcon": "ic_stat_awwab", "iconColor": "#C8963E" }
+    "SystemBars": {
+      "insetsHandling": "disable"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_awwab",
+      "iconColor": "#C8963E"
+    }
+  },
+  "server": {
+    "errorPath": "update.html"
   }
 }

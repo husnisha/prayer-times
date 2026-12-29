@@ -38,7 +38,7 @@ sh('settings put global auto_time 0; settings put system screen_off_timeout 6000
 sh('setprop persist.sys.timezone Asia/Amman; service call alarm 3 s16 Asia/Amman')
 say('install', adb('install', '-r', '-g', 'out/Awwab-debug.apk', t=300))
 if API >= 33: sh('cmd locale set-app-locales %s --locales ar' % P)
-adb('logcat', '-c'); sh('am start -n %s/.MainActivity' % P); time.sleep(25); shot('01-first')
+adb('logcat', '-c'); sh('am start -n %s/.MainActivity' % P); time.sleep(25); say('devices', adb('devices')); shot('01-first')
 pg = None
 def basics():
     global pg
@@ -77,8 +77,8 @@ def adhan():
     at = fj[1] // 1000 - 45; pg.ws.close(); sh('input keyevent 3'); time.sleep(3)
     say('closed', sh('am kill %s; pidof %s' % (P, P)) or 'yes'); sh('input keyevent 26'); time.sleep(1); sh('date @%d; am broadcast -a android.intent.action.TIME_SET' % at); say('clock', sh('date'))
     for i in range(20):
-        time.sleep(6); t = sh("dumpsys notification --noredact | grep -A25 'pkg=%s' | grep -i -E 'channel=|android.title|android.text' | head -4" % P)
-        if 'adhan' in t: break
+        time.sleep(6); t = sh("dumpsys notification --noredact | grep -A25 'pkg=%s' | grep -i -E 'channel=adhan|android.title|android.text' | head -4" % P)
+        if 'channel=adhan' in t: break
     say('came at', sh('date'), '|', re.sub(r'\s+', ' ', t)[:420]); say('sound', sh("dumpsys audio | grep -i 'state:started' | head -3") or sh("dumpsys media.player | grep -i raw | head"))
     sh('input keyevent 224'); time.sleep(2); shot('09-adhan-lock'); sh('wm dismiss-keyguard; cmd statusbar expand-notifications'); time.sleep(3); shot('10-adhan'); sh('cmd statusbar collapse')
 step('adhan', adhan)

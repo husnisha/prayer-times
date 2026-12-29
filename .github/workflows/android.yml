@@ -65,12 +65,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - api: 34
-            target: google_apis
-            profile: pixel_6
-          - api: 29
-            target: google_apis
-            profile: Nexus 5X
+          - { api: 34, target: google_apis, profile: pixel_6, gpu: swangle_indirect, name: 34a }
+          - { api: 33, target: google_apis, profile: pixel_5, gpu: guest, name: 33g }
+          - { api: 32, target: google_apis, profile: pixel_5, gpu: swiftshader_indirect, name: 32s }
+          - { api: 29, target: google_apis, profile: Nexus 5X, gpu: swiftshader_indirect, name: 29s }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -92,12 +90,12 @@ jobs:
           ram-size: 4096M
           heap-size: 512M
           cores: 3
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: python3 tools/look.py ${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-look-${{ matrix.api }}
+          name: android-look-${{ matrix.name }}
           path: look
           retention-days: 14
 
