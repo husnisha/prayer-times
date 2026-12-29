@@ -80,6 +80,7 @@ def adhan():
         time.sleep(6); t = sh("dumpsys notification --noredact | grep -A25 'pkg=%s' | grep -i -E 'channel=adhan|android.title|android.text' | head -4" % P)
         if 'channel=adhan' in t: break
     say('came at', sh('date'), '|', re.sub(r'\s+', ' ', t)[:420]); say('sound', sh("dumpsys audio | grep -i 'state:started' | head -3") or sh("dumpsys media.player | grep -i raw | head"))
+    say('the app itself plays', sh("dumpsys audio | grep 'state:started' | grep -c 'USAGE_MEDIA'"), '| the adhan', sh("dumpsys audio | grep 'state:started' | grep -c 'USAGE_NOTIFICATION'"))
     sh('input keyevent 224'); time.sleep(2); shot('09-adhan-lock'); sh('wm dismiss-keyguard; cmd statusbar expand-notifications'); time.sleep(3); shot('10-adhan'); sh('cmd statusbar collapse')
 step('adhan', adhan)
 def widgets(): sh('am start -n %s/.WidgetLook' % P); time.sleep(5); shot('11-widgets')

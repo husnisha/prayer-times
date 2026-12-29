@@ -4103,6 +4103,8 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     adhanTimer = setTimeout(showDua, Math.max(0, 40000 - (Date.now() - began)));
   }
   function announce(key) {
+    // The Android app may still be running behind another one: there the notification brings the adhan, and once is enough.
+    if (DROID && document.hidden) { return; }
     closeSettings(); closeSearch(); closeBig();
     P.hold();
     $('adhanName').innerHTML = D.PRAYERS[key];
