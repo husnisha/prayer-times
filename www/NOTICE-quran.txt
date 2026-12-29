@@ -23,7 +23,17 @@ Tafsir
    remain with its publisher. The other tafsirs offered on the tafsir screen are not stored: each verse
    is fetched from the same collection through https://cdn.jsdelivr.net when it is opened.
 
-Unpacking the tafsir: tiny-inflate 1.0.3 by Devon Govett (https://github.com/foliojs/tiny-inflate, MIT).
+Word by word
+   The meaning, morphology, parsing and readings of every word were prepared by the scholarly team of the
+   Tafsir Center for Quranic Studies (https://tafsir.net) and are published in its data set tafsir-mcp-data under
+   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They were taken from copies of that data set on GitHub:
+   namat4131-lgtm/rooh-wa-rayhan-tafsir (meanings), mushafi1/maeen-data (morphology) and 9a7er1-ui/tafsir-library
+   (parsing and readings). Changes made here: the texts were tied to the words of the Quran text above and packed;
+   presentation-form letters, invisible characters and spacing were tidied. The wording is unchanged. The Center
+   notes that its readings are raw and need a specialist reciter for scholarly use. This credit does not mean that
+   the Center endorses this app.
+
+Unpacking the tafsir and the words: tiny-inflate 1.0.3 by Devon Govett (https://github.com/foliojs/tiny-inflate, MIT).
 
 Countries and cities
    The offline list of countries and cities comes from GeoNames (https://www.geonames.org), licensed
