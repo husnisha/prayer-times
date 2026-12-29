@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "4.3"
+  APP_VERSION: "4.4"
 
 jobs:
   build:
@@ -125,3 +125,15 @@ jobs:
           gh release delete "$TAG" --yes --cleanup-tag || true
           gh release create "$TAG" "Awwab-$APP_VERSION-unsigned.ipa" previews/*.png --target "$GITHUB_SHA" --prerelease \
             --title "Awwab for iPhone $APP_VERSION (unsigned)" --notes-file notes.md
+
+  # What Safari's engine draws, seen on an iPhone simulator. Kept as a draft, which only the owner of the repository sees.
+  look:
+    runs-on: macos-26-intel
+    timeout-minutes: 35
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/look/look.sh
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "ios-look-${{ github.run_number }}" $(find look -type f -size +0) --draft --title "iPhone pictures ${{ github.run_number }}" --notes "Pictures of the test."

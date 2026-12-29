@@ -38,6 +38,17 @@ Reasons of revelation
    tied to the verses it names; accounts that only say "see the one before" are shown after that one; the quoted
    verse at the head of each was left out, as the screen shows it. The wording is unchanged.
 
+Rules of tajweed
+   Quran Tajweed 0.5.0 by Quran.ws (https://github.com/quran-ws/quran-tajweed), licensed under CC BY 4.0. Modified:
+   yes. The places were tied to the letters of the text in this page, a selection of the rules is shown in groups with
+   this app's own colours and wording, 23 places missing from the data were added and one was removed, by the signs of
+   the Mushaf.
+
+Times of the words in the recitation
+   quran-align, release of 24 November 2016, by Colin Fair (https://github.com/cpfair/quran-align), licensed under
+   CC BY 4.0. Times that were clearly wrong were left out or taken from another recording. The recordings themselves
+   are not in this page: they are played from everyayah.com.
+
 Unpacking the tafsir and the words: tiny-inflate 1.0.3 by Devon Govett (https://github.com/foliojs/tiny-inflate, MIT).
 
 Countries and cities
