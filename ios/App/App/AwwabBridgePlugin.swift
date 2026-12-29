@@ -34,7 +34,8 @@ public class AwwabBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "saveWidgetData", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "takeLaunchAction", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "sharePicture", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "sharePicture", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
@@ -67,12 +68,25 @@ public class AwwabBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             call.reject("the picture is missing")
             return
         }
-        let given = (call.getString("name") ?? "Awwab.png") as NSString
+        share(data, name: call.getString("name") ?? "Awwab.png", call: call)
+    }
+
+    /// The same for any other file the page has made, such as a backup.
+    @objc func shareFile(_ call: CAPPluginCall) {
+        guard let text = call.getString("data"), let data = Data(base64Encoded: text), !data.isEmpty else {
+            call.reject("the file is missing")
+            return
+        }
+        share(data, name: call.getString("name") ?? "Awwab.json", call: call)
+    }
+
+    private func share(_ data: Data, name: String, call: CAPPluginCall) {
+        let given = name as NSString
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(given.lastPathComponent)
         do {
             try data.write(to: url, options: .atomic)
         } catch {
-            call.reject("the picture could not be written")
+            call.reject("the file could not be written")
             return
         }
         DispatchQueue.main.async { [weak self] in
