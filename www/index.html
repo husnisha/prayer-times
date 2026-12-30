@@ -8973,7 +8973,7 @@ window.WordPack={m:{n:1801946,d:"qlYqVbKKVopRAlBeJultIzEUvgq/bHr2AXSWXEYmNYSevc0
   /* ---------- One word ---------- */
 
   var BASES = ['Husary_Muallim_128kbps/', 'Husary_64kbps/', 'Minshawy_Murattal_128kbps/'], SITE = 'https://everyayah.com/data/';
-  var times = null, tOff = null, wa = null, freed = false, say = { on: false, timer: 0, end: 0, start: 0, ticket: 0, done: null };
+  var times = null, tOff = null, wa = null, say = { on: false, timer: 0, end: 0, start: 0, ticket: 0, done: null };
   // [recording, first second, last second] or null
   function time(s, a, i) {
     if (!times) {
@@ -8999,48 +8999,102 @@ window.WordPack={m:{n:1801946,d:"qlYqVbKKVopRAlBeJultIzEUvgq/bHr2AXSWXEYmNYSevc0
     if (say.done) { say.done(); }
   }
   function pad3(n) { return ('00' + n).slice(-3); }
+  // Sound as a file in memory: so much silence, then the samples, then a little silence.
+  function wav(x, rate, before, after) {
+    var n0 = Math.round(before * rate), n = n0 + x.length + Math.round(after * rate), v = new DataView(new ArrayBuffer(44 + 2 * n)), i;
+    function str(o, t) { for (var j = 0; j < t.length; j++) { v.setUint8(o + j, t.charCodeAt(j)); } }
+    str(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, 2 * n, true);
+    for (i = 0; i < x.length; i++) { v.setInt16(44 + 2 * (n0 + i), Math.max(-1, Math.min(1, x[i])) * 32767, true); }
+    return root.URL.createObjectURL(new root.Blob([v.buffer], { type: 'audio/wav' }));
+  }
+  // The samples of one word, with soft edges.
+  function cut(buf, from, to) {
+    var r = buf.sampleRate, a = Math.max(0, Math.floor((from - 0.02) * r)), b = Math.min(buf.length, Math.ceil((to + 0.05) * r)), n = Math.max(0, b - a), o = new Float32Array(n), c, i, d;
+    for (c = 0; c < buf.numberOfChannels; c++) { d = buf.getChannelData(c); for (i = 0; i < n; i++) { o[i] += d[a + i] / buf.numberOfChannels; } }
+    var f = Math.round(0.008 * r), g = Math.round(0.03 * r);
+    for (i = 0; i < f && i < n; i++) { o[i] *= i / f; }
+    for (i = 0; i < g && i < n; i++) { o[n - 1 - i] *= i / g; }
+    return o;
+  }
+  var LONG = 2600000, kept = null, quiet = null, clip = null;       // a longer recording is not taken into memory; "kept" is the last verse
+  // Fetches and decodes a verse: ok(sound), or no() when it must be played from the network instead.
+  function fetchVerse(url, ticket, ok, no) {
+    if (kept && kept.url === url) { ok(kept.buf); return; }
+    var Off = root.OfflineAudioContext || root.webkitOfflineAudioContext, x;
+    if (!Off || !root.Blob || !root.XMLHttpRequest) { no(); return; }
+    function mine(f) { return function (v) { if (ticket === say.ticket) { f(v); } }; }
+    try {
+      x = new root.XMLHttpRequest(); x.open('GET', url, true); x.responseType = 'arraybuffer'; x.timeout = 15000;
+      x.onprogress = function (e) { if (ticket !== say.ticket) { x.abort(); } else if (e.lengthComputable && e.total > LONG) { x.onload = null; x.abort(); no(); } };
+      x.onload = mine(function () {
+        if (x.status < 200 || x.status > 299 || !x.response || x.response.byteLength > LONG) { no(); return; }
+        try {
+          var p = new Off(1, 1, 44100).decodeAudioData(x.response, mine(function (buf) { kept = { url: url, buf: buf }; ok(buf); }), mine(no));
+          if (p && p['catch']) { p['catch'](function () { /* told above */ }); }
+        } catch (e) { no(); }
+      });
+      x.onerror = x.ontimeout = mine(no);
+      x.send();
+    } catch (e) { no(); }
+  }
   // Plays one word; "done" is called when it ends, with true when it could not be played.
-  // The recording is first moved to the word, and only then played, never muted: an iPhone opens its sound output
-  // a moment after a muted player is unmuted, and by then a short word is over.
+  // The word is cut out of the recording and played as a short sound of its own, never muted: an iPhone opens its sound
+  // output a moment after a player is unmuted, and by then a short word is over. Silence is played while the recording comes.
   function word(s, a, i, done) {
     hush();
     var t = time(s, a, i);
     if (!t) { return false; }
-    if (!wa) { wa = doc.createElement('audio'); wa.preload = 'auto'; }
-    var url = SITE + BASES[t[0]] + pad3(s) + pad3(a) + '.mp3', ticket = ++say.ticket, step = 0, began = Date.now(), at = 0, tries = 0;
-    say.on = true; say.start = t[1]; say.end = t[2]; say.done = done || null; waiting(true);
+    if (!wa) { wa = doc.createElement('audio'); wa.preload = 'auto'; wa.setAttribute('data-say', '1'); quiet = wav(new Float32Array(0), 8000, 0.5, 0); }
+    var url = SITE + BASES[t[0]] + pad3(s) + pad3(a) + '.mp3', ticket = ++say.ticket, began = Date.now();
+    say.on = true; say.start = t[1]; say.end = t[2]; say.done = done || null; say.way = ''; waiting(true);
     function fail() { if (ticket === say.ticket && say.on) { say.done = null; hush(); if (done) { done(true); } } }
-    function go() { var p = wa.play(); if (p && p['catch']) { p['catch'](function (e) { if (!e || e.name !== 'AbortError') { fail(); } }); } }
-    wa.onerror = fail;
-    if (wa.src !== url) { wa.src = url; }
-    // A phone lets a player begin later by itself only after it was started once inside a touch.
-    if (!freed) { freed = true; var q = wa.play(); if (q && q['catch']) { q['catch'](function () { /* stopped at once, as meant */ }); } }
-    wa.pause();
-    say.timer = setInterval(function () {
-      if (ticket !== say.ticket) { return; }
-      var now = Date.now();
-      if (step < 2 && now - began > 15000) { fail(); return; }
-      if (step === 0) {
-        if (wa.readyState < 1) { return; }
-        try { wa.currentTime = say.start; } catch (e) { return; }
-        step = 1; at = now;
-      } else if (step === 1) {
-        if ((wa.seeking || wa.readyState < 2) && now - at < 1500) { return; }     // some phones fetch the sound only once it plays
-        if (!wa.seeking && Math.abs(wa.currentTime - say.start) > 0.2 && tries++ < 20) { if (now - at > 300) { step = 0; } return; }
-        step = 2; at = now; go();
-      } else {
-        if (wa.currentTime > say.start + 0.02) { waiting(false); }
-        if (wa.currentTime >= say.end + 0.05 || wa.ended) { hush(); return; }
-        if (now - at > 9000 + (say.end - say.start) * 1000) { fail(); }        // the network stopped, or the phone did not let it play
-      }
-    }, 25);
+    function go(bad) { var p = wa.play(); if (p && p['catch']) { p['catch'](function (e) { if (ticket === say.ticket && (!e || e.name !== 'AbortError')) { bad(); } }); } }
+    function pass() { /* the silence may fail, the word is still to come */ }
+    wa.onerror = null; wa.loop = true; wa.src = quiet; go(pass);              // begun inside the touch: later it may play by itself
+    fetchVerse(url, ticket, function (buf) {
+      var x = cut(buf, say.start, say.end), at = Date.now();
+      if (!x.length) { direct(); return; }
+      if (clip) { root.URL.revokeObjectURL(clip); }
+      clip = wav(x, buf.sampleRate, 0.18, 0.12); say.way = 'clip';
+      wa.loop = false; wa.onerror = fail; wa.src = clip; go(fail);
+      say.timer = setInterval(function () {
+        if (ticket !== say.ticket) { return; }
+        if (wa.currentTime > 0.1) { waiting(false); }
+        if (wa.ended) { hush(); return; }
+        if (Date.now() - at > 6000 + x.length / buf.sampleRate * 1000) { fail(); }
+      }, 25);
+    }, direct);
+    // From the network: the recording is moved to the word, and only then played.
+    function direct() {
+      var step = 0, at = 0, tries = 0;
+      say.way = 'direct'; wa.loop = false; wa.onerror = fail; wa.src = url; wa.load();
+      say.timer = setInterval(function () {
+        if (ticket !== say.ticket) { return; }
+        var now = Date.now();
+        if (step < 2 && now - began > 25000) { fail(); return; }
+        if (step === 0) {
+          if (wa.readyState < 1) { return; }
+          try { wa.currentTime = say.start; } catch (e) { return; }
+          step = 1; at = now;
+        } else if (step === 1) {
+          if ((wa.seeking || wa.readyState < 2) && now - at < 1500) { return; }     // some phones fetch the sound only once it plays
+          if (!wa.seeking && Math.abs(wa.currentTime - say.start) > 0.2 && tries++ < 20) { if (now - at > 300) { step = 0; } return; }
+          step = 2; at = now; go(fail);
+        } else {
+          if (wa.currentTime > say.start + 0.02) { waiting(false); }
+          if (wa.currentTime >= say.end + 0.05 || wa.ended) { hush(); return; }
+          if (now - at > 9000 + (say.end - say.start) * 1000) { fail(); }        // the network stopped, or the phone did not let it play
+        }
+      }, 25);
+    }
     return true;
   }
 
   root.Tajweed = {
     can: can, on: function () { return !!(on && can); }, set: set, reader: reader, box: box, ofWord: ofWord, spans: spans, options: options, none: T.none, src: T.src, label: T.on,
     word: word, hush: hush, time: time, saying: function () { return say.on; }, rules: RULES.length,
-    state: function () { return { on: on, can: can, sizes: sets.map(function (x) { return x.size; }), src: wa ? wa.src : '', muted: wa ? wa.muted : null, now: wa ? wa.currentTime : 0, paused: wa ? wa.paused : true, ready: wa ? wa.readyState : 0, start: say.start, end: say.end }; }
+    state: function () { return { on: on, can: can, sizes: sets.map(function (x) { return x.size; }), src: wa ? wa.src : '', muted: wa ? wa.muted : null, now: wa ? wa.currentTime : 0, paused: wa ? wa.paused : true, way: say.way, clip: clip, start: say.start, end: say.end }; }
   };
   if (root.Reader && root.Reader.isOpen()) { reader(); }
 })(typeof window !== 'undefined' ? window : this);
