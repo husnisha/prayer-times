@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: "4.4"
+  APP_VERSION: "4.4.1"
 
 jobs:
   build:
@@ -137,3 +137,18 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "ios-look-${{ github.run_number }}" $(find look -type f -size +0) --draft --title "iPhone pictures ${{ github.run_number }}" --notes "Pictures of the test."
+
+  # The button that says one word, touched on an iPhone simulator, before and after a change. Also a draft.
+  say:
+    runs-on: macos-26-intel
+    timeout-minutes: 50
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash tools/say/say.sh bf94cb4
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "ios-say-${{ github.run_number }}" $(find look -type f -size +0) --draft --title "One word said ${{ github.run_number }}" --notes "Result of the test."

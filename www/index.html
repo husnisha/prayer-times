@@ -837,6 +837,8 @@ html[lang="en"] .wpTabs button.wpX { font-size: 24px; }
 .wpTop button svg { width: 20px; height: 20px; }
 .wpTop button * { pointer-events: none; }
 .wpTop button.on { color: #1b1204; background: #f2c66d; }
+.sayWait .wpTop button.on svg { animation: sayWait 0.9s ease-in-out infinite alternate; }
+@keyframes sayWait { from { opacity: 1; } to { opacity: 0.25; } }
 .wpTabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .wpTabs::-webkit-scrollbar { display: none; }
 .wpTabs button { flex: 1 0 auto; padding: 8px 7px; font-size: 14px; }
@@ -2273,7 +2275,7 @@ html[lang="en"] #tafsir h2, html[lang="en"] #favs h2, html[lang="en"] #wird h2 {
   }
 
   root.I18N = {
-    lang: lang, t: t, VERSION: '4.4',
+    lang: lang, t: t, VERSION: '4.4.1',
     // True for a page that can reach the internet: a web link, or the page inside the iPhone app.
     web: /^https?:$/.test(root.location.protocol) || !!(root.Capacitor && typeof root.Capacitor.isNativePlatform === 'function' && root.Capacitor.isNativePlatform()),
     // Switching reloads the page: every part is then drawn in the chosen language.
@@ -4103,6 +4105,8 @@ window.WorldPlaces={"tz":["Europe/Andorra","Asia/Dubai","Asia/Kabul","America/An
     adhanTimer = setTimeout(showDua, Math.max(0, 40000 - (Date.now() - began)));
   }
   function announce(key) {
+    // The Android app may still be running behind another one: there the notification brings the adhan, and once is enough.
+    if (DROID && document.hidden) { return; }
     closeSettings(); closeSearch(); closeBig();
     P.hold();
     $('adhanName').innerHTML = D.PRAYERS[key];
@@ -8969,7 +8973,7 @@ window.WordPack={m:{n:1801946,d:"qlYqVbKKVopRAlBeJultIzEUvgq/bHr2AXSWXEYmNYSevc0
   /* ---------- One word ---------- */
 
   var BASES = ['Husary_Muallim_128kbps/', 'Husary_64kbps/', 'Minshawy_Murattal_128kbps/'], SITE = 'https://everyayah.com/data/';
-  var times = null, tOff = null, wa = null, say = { on: false, timer: 0, end: 0, start: 0, ticket: 0, done: null };
+  var times = null, tOff = null, wa = null, freed = false, say = { on: false, timer: 0, end: 0, start: 0, ticket: 0, done: null };
   // [recording, first second, last second] or null
   function time(s, a, i) {
     if (!times) {
@@ -8987,35 +8991,48 @@ window.WordPack={m:{n:1801946,d:"qlYqVbKKVopRAlBeJultIzEUvgq/bHr2AXSWXEYmNYSevc0
     }
     return null;
   }
+  function waiting(v) { doc.documentElement.classList[v ? 'add' : 'remove']('sayWait'); }
   function hush() {
     if (!say.on) { return; }
-    say.on = false; say.ticket++; clearInterval(say.timer);
+    say.on = false; say.ticket++; clearInterval(say.timer); waiting(false);
     try { wa.pause(); } catch (e) { /* not playing */ }
     if (say.done) { say.done(); }
   }
   function pad3(n) { return ('00' + n).slice(-3); }
   // Plays one word; "done" is called when it ends, with true when it could not be played.
+  // The recording is first moved to the word, and only then played, never muted: an iPhone opens its sound output
+  // a moment after a muted player is unmuted, and by then a short word is over.
   function word(s, a, i, done) {
     hush();
     var t = time(s, a, i);
     if (!t) { return false; }
     if (!wa) { wa = doc.createElement('audio'); wa.preload = 'auto'; }
-    var url = SITE + BASES[t[0]] + pad3(s) + pad3(a) + '.mp3', ticket = ++say.ticket, seeking = false, began = Date.now();
-    say.on = true; say.start = t[1]; say.end = t[2]; say.done = done || null;
+    var url = SITE + BASES[t[0]] + pad3(s) + pad3(a) + '.mp3', ticket = ++say.ticket, step = 0, began = Date.now(), at = 0, tries = 0;
+    say.on = true; say.start = t[1]; say.end = t[2]; say.done = done || null; waiting(true);
     function fail() { if (ticket === say.ticket && say.on) { say.done = null; hush(); if (done) { done(true); } } }
-    // Silent until the word is reached: a phone lets sound begin only inside the touch itself.
-    wa.muted = true;
-    if (wa.src !== url) { wa.src = url; }
+    function go() { var p = wa.play(); if (p && p['catch']) { p['catch'](function (e) { if (!e || e.name !== 'AbortError') { fail(); } }); } }
     wa.onerror = fail;
-    var p = wa.play(); if (p && p['catch']) { p['catch'](function (e) { if (!e || e.name !== 'AbortError') { fail(); } }); }
+    if (wa.src !== url) { wa.src = url; }
+    // A phone lets a player begin later by itself only after it was started once inside a touch.
+    if (!freed) { freed = true; var q = wa.play(); if (q && q['catch']) { q['catch'](function () { /* stopped at once, as meant */ }); } }
+    wa.pause();
     say.timer = setInterval(function () {
       if (ticket !== say.ticket) { return; }
-      if (Date.now() - began > 15000 && wa.muted) { fail(); return; }
-      if (wa.readyState < 1) { return; }
-      if (!seeking) { seeking = true; if (Math.abs(wa.currentTime - say.start) > 0.03) { try { wa.currentTime = say.start; } catch (e) { seeking = false; } } return; }
-      if (wa.seeking || wa.readyState < 2) { return; }
-      if (wa.muted && wa.currentTime >= say.start - 0.05 && wa.currentTime < say.end) { wa.muted = false; }
-      if (wa.currentTime >= say.end || wa.ended) { hush(); }
+      var now = Date.now();
+      if (step < 2 && now - began > 15000) { fail(); return; }
+      if (step === 0) {
+        if (wa.readyState < 1) { return; }
+        try { wa.currentTime = say.start; } catch (e) { return; }
+        step = 1; at = now;
+      } else if (step === 1) {
+        if ((wa.seeking || wa.readyState < 2) && now - at < 1500) { return; }     // some phones fetch the sound only once it plays
+        if (!wa.seeking && Math.abs(wa.currentTime - say.start) > 0.2 && tries++ < 20) { if (now - at > 300) { step = 0; } return; }
+        step = 2; at = now; go();
+      } else {
+        if (wa.currentTime > say.start + 0.02) { waiting(false); }
+        if (wa.currentTime >= say.end + 0.05 || wa.ended) { hush(); return; }
+        if (now - at > 9000 + (say.end - say.start) * 1000) { fail(); }        // the network stopped, or the phone did not let it play
+      }
     }, 25);
     return true;
   }
@@ -9023,7 +9040,7 @@ window.WordPack={m:{n:1801946,d:"qlYqVbKKVopRAlBeJultIzEUvgq/bHr2AXSWXEYmNYSevc0
   root.Tajweed = {
     can: can, on: function () { return !!(on && can); }, set: set, reader: reader, box: box, ofWord: ofWord, spans: spans, options: options, none: T.none, src: T.src, label: T.on,
     word: word, hush: hush, time: time, saying: function () { return say.on; }, rules: RULES.length,
-    state: function () { return { on: on, can: can, sizes: sets.map(function (x) { return x.size; }), src: wa ? wa.src : '', muted: wa ? wa.muted : null, start: say.start, end: say.end }; }
+    state: function () { return { on: on, can: can, sizes: sets.map(function (x) { return x.size; }), src: wa ? wa.src : '', muted: wa ? wa.muted : null, now: wa ? wa.currentTime : 0, paused: wa ? wa.paused : true, ready: wa ? wa.readyState : 0, start: say.start, end: say.end }; }
   };
   if (root.Reader && root.Reader.isOpen()) { reader(); }
 })(typeof window !== 'undefined' ? window : this);

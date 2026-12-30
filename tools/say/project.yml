@@ -1,0 +1,29 @@
+name: Say
+options:
+  bundleIdPrefix: test.awwab
+  deploymentTarget:
+    iOS: "17.2"
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: test.awwab.host
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Host
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: test.awwab.uitests
+      TEST_TARGET_NAME: Host
+schemes:
+  Say:
+    build:
+      targets: {Host: all, UITests: [test]}
+    test:
+      targets: [UITests]
